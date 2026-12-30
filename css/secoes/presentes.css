@@ -1,0 +1,22 @@
+/* Presentes: a pergunta em letra grande, a resposta em leque */
+.presentes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1rem 3rem; align-items: center; padding-block: 7rem; background: #f6cdb9; color: var(--mata); overflow: clip; }
+.presentes h2, .quem button { font-size: clamp(2.2rem, 4.6vw, 4.1rem); line-height: 1.06; letter-spacing: -.05em; font-weight: 600; }
+.quem { display: grid; justify-items: start; }
+.quem button { padding: .04em 0; border: 0; background: none; color: rgb(38 53 42 / .56); text-align: left; transition: color .25s, translate .4s cubic-bezier(.2, .8, .2, 1); }
+.quem button:hover { color: var(--mata); }
+.quem [aria-pressed=true] { color: var(--brasa); translate: .32em; }
+.leque { position: relative; height: clamp(25rem, 40vw, 36rem); }
+.leque a { position: absolute; left: 50%; top: 46%; width: min(56%, 21rem); margin: calc(min(56%, 21rem) / -2); border-radius: 1.8rem; overflow: hidden; box-shadow: 0 1.8rem 2.6rem -1.4rem rgb(90 40 20 / .6); z-index: calc(10 - var(--o)); transform-origin: 50% 130%; transform: translateX(calc(var(--i) * 27%)) rotate(calc(var(--i) * 8deg)) translateY(calc(var(--d) * .4rem)); transition: transform .45s cubic-bezier(.2, .8, .2, 1); animation: abrir-leque .65s cubic-bezier(.2, .9, .25, 1) backwards; }
+@keyframes abrir-leque { from { transform: translateY(5rem) scale(.8); opacity: 0; } }
+.leque img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+@media (hover: hover) { .leque a:hover { z-index: 20; transform: translateX(calc(var(--i) * 27%)) rotate(calc(var(--i) * 8deg)) translateY(-1.6rem) scale(1.05); } }
+.achados { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.8rem; min-height: 3.6rem; }
+.achados a { display: inline-block; padding: .3rem 0; font-weight: 600; text-underline-offset: .25em; }
+.achados span { font-size: .94rem; }
+@media (max-width: 820px) {
+    .presentes { grid-template-columns: 1fr; padding-block: 4.5rem; gap: 1.6rem; }
+    .quem button { min-height: 2.75rem; }
+    .leque { height: 68vw; max-height: 30rem; }
+    .leque a { width: 52%; margin: -26%; }
+    .achados { grid-column: 1; justify-content: start; min-height: 0; align-content: start; flex-direction: column; }
+}

@@ -15,8 +15,10 @@
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/loja.css">
     <link rel="stylesheet" href="css/secoes/cena.css">
+    <link rel="stylesheet" href="css/secoes/presentes.css">
     <script type="module" src="js/loja.js"></script>
     <script type="module" src="js/secoes/cena.js"></script>
+    <script type="module" src="js/secoes/presentes.js"></script>
 </head>
 <body>
     <a class="pular" href="#catalogo">Ir para o catálogo</a>
@@ -72,6 +74,15 @@
                     <img class="noite" src="img/presepio-noite.webp" width="1080" height="1440" alt="O mesmo kit numa sala de Natal, com a vela acesa" loading="lazy">
                 </div>
             </div>
+        </section>
+
+        <section class="presentes" id="presentes" aria-labelledby="titulo-presentes">
+            <div>
+                <h2 id="titulo-presentes">Um presente para</h2>
+                <div class="quem" id="quem" role="group" aria-label="Para quem é o presente"></div>
+            </div>
+            <div class="leque" id="leque"></div>
+            <ul class="achados" id="sugestoes" aria-live="polite"></ul>
         </section>
 
         <section class="nome" id="nome" aria-labelledby="titulo-nome">
