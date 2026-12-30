@@ -88,8 +88,11 @@ function grade(n, m) {
     return [new Float32Array(v), new Uint32Array(i)];
 }
 
-/** Liga a impressora ao canvas. `aoTrocar(forma, filamento)` avisa quando outra peça começa. */
-export function ligarImpressora(tela, aoTrocar = () => {}) {
+/**
+ * Liga a impressora ao canvas. `aoTrocar(forma, filamento)` avisa quando outra peça começa.
+ * Com `manual`, a peça não anda sozinha: quem manda é `imprimir(parte)`, de 0 a 1.
+ */
+export function ligarImpressora(tela, aoTrocar = () => {}, { manual = false, inicial = 0 } = {}) {
     const gl = tela.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' });
     if (!gl) return null;
     const parado = matchMedia('(prefers-reduced-motion: reduce)');
@@ -141,6 +144,8 @@ export function ligarImpressora(tela, aoTrocar = () => {}) {
     let filamento = FORMAS[0].cor;
     let andou = 0; // camadas prontas, com a fração da camada atual
     let espera = 0;
+    let pedida = 0; // camadas pedidas no modo manual
+    let volta = 0;
     let giro = 0.4;
     let impulso = 0;
     let cor = [...FILAMENTOS[filamento].cor];
@@ -197,7 +202,7 @@ export function ligarImpressora(tela, aoTrocar = () => {}) {
         const feitas = Math.min(Math.floor(andou), CAMADAS);
         const topo = feitas / CAMADAS;
         gl.uniform1f(u.topo, topo);
-        gl.uniform1f(u.varre, andou % 1);
+        gl.uniform1f(u.varre, manual ? 1 : andou % 1);
         gl.uniform1f(u.base, raio(0, Math.min(topo, 0.3)) * Math.min(1, topo * 8 + 0.2));
         gl.uniform1f(u.acesa, feitas < CAMADAS ? 0 : Math.min(1, espera * 1.4) * (0.86 + 0.14 * Math.sin(antes / 90) * Math.sin(antes / 37)));
         gl.uniform1i(u.modo, 2);
@@ -234,16 +239,20 @@ export function ligarImpressora(tela, aoTrocar = () => {}) {
         impulso *= Math.exp(-dt * 2.2);
         giro += dt * (0.26 + impulso);
         const pronta = andou >= CAMADAS;
-        if (pronta) {
+        if (manual) {
+            andou += (pedida - andou) * Math.min(1, dt * 9);
+            if (pedida - andou < 0.05 && pedida >= CAMADAS) andou = CAMADAS;
+            volta = (volta + dt * 0.9) % 1;
+        } else if (pronta) {
             espera += dt;
             if (espera > 4.5) trocar((forma + 1) % FORMAS.length);
         } else andou = Math.min(CAMADAS, andou + dt * 13);
         // O bico dá uma volta por camada; no fim, sobe e espera.
         const h = Math.min(andou, CAMADAS) / CAMADAS;
-        const a = (andou % 1) * Math.PI * 2;
+        const a = (manual ? volta : andou % 1) * Math.PI * 2;
         const r = raio(a, h);
-        const destino = pronta ? [0, FORMAS[forma].altura + 0.75, 0] : [Math.cos(a - giro) * r, h * FORMAS[forma].altura + 0.012, Math.sin(a - giro) * r];
-        const pressa = Math.min(1, dt * (pronta ? 3 : andou < 1.5 ? 8 : 60));
+        const destino = pronta ? [0, FORMAS[forma].altura + (manual ? 0.3 : 0.75), 0] : [Math.cos(a - giro) * r, h * FORMAS[forma].altura + 0.012, Math.sin(a - giro) * r];
+        const pressa = Math.min(1, dt * (pronta ? 3 : manual ? 14 : andou < 1.5 ? 8 : 60));
         for (let i = 0; i < 3; i++) lugar[i] += (destino[i] - lugar[i]) * pressa;
         pintar();
         pedir();
@@ -280,7 +289,7 @@ export function ligarImpressora(tela, aoTrocar = () => {}) {
     for (const t of ['pointerup', 'pointercancel']) tela.addEventListener(t, () => (x = null));
 
     medir();
-    trocar(0);
+    trocar(inicial);
     if (parado.matches) {
         cor = [...FILAMENTOS[filamento].cor];
         lugar[1] = 2.4;
@@ -299,6 +308,13 @@ export function ligarImpressora(tela, aoTrocar = () => {}) {
             trocar((forma + 1) % FORMAS.length);
             if (parado.matches) {
                 cor = [...FILAMENTOS[filamento].cor];
+                pintar();
+            }
+        },
+        imprimir(parte) {
+            pedida = CAMADAS * Math.max(0, Math.min(1, parte));
+            if (parado.matches) {
+                andou = pedida;
                 pintar();
             }
         },
