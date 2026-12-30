@@ -67,6 +67,8 @@ function abrirPeca(p) {
         ['Material', p.material],
         ['Atenção', p.aviso],
     ].filter(([, v]) => v);
+    // As da mesma categoria vêm primeiro.
+    const outras = produtos.filter((o) => o !== p).sort((a, b) => (b.categoria === p.categoria) - (a.categoria === p.categoria)).slice(0, 4);
     peca.innerHTML = html`<div class="folha">
         <button class="fechar" type="button" data-fechar aria-label="Fechar"></button>
         <div class="galeria">
@@ -83,6 +85,7 @@ function abrirPeca(p) {
             <p class="acoes"><button class="botao" type="submit" value="whats">Pedir no WhatsApp</button><button class="botao claro" type="submit" value="lista">Guardar na lista</button></p>
             <button class="link" type="button" id="mandar">Enviar esta peça para alguém</button>
         </form>
+        ${outras.length > 0 && html`<div class="outras"><h3>Veja também</h3><ul>${outras.map((o) => html`<li><a href="#peca/${o.id}"><img src="${o.vistas[0]}" width="240" height="240" alt="" loading="lazy"><span>${o.nome}</span></a></li>`)}</ul></div>`}
     </div>`;
     if (!peca.open) {
         rolagem = scrollY;
