@@ -18,11 +18,13 @@
     <link rel="stylesheet" href="css/secoes/presentes.css">
     <link rel="stylesheet" href="css/secoes/camadas.css">
     <link rel="stylesheet" href="css/secoes/deperto.css">
+    <link rel="stylesheet" href="css/secoes/ideia.css">
     <script type="module" src="js/loja.js"></script>
     <script type="module" src="js/secoes/cena.js"></script>
     <script type="module" src="js/secoes/presentes.js"></script>
     <script type="module" src="js/secoes/camadas.js"></script>
     <script type="module" src="js/secoes/deperto.js"></script>
+    <script type="module" src="js/secoes/ideia.js"></script>
 </head>
 <body>
     <a class="pular" href="#catalogo">Ir para o catálogo</a>
@@ -121,6 +123,18 @@
         <section class="deperto" id="deperto" aria-labelledby="titulo-deperto">
             <h2 id="titulo-deperto">Olhe de perto</h2>
             <div class="trilhos" id="trilhos"></div>
+        </section>
+
+        <section class="ideia" id="ideia" aria-labelledby="titulo-ideia">
+            <form id="form-ideia">
+                <h2 id="titulo-ideia">Pensou em uma peça que não está aqui?</h2>
+                <label class="campo">Conte a ideia<textarea id="qual-ideia" rows="3" maxlength="300" placeholder="Um porta-joias em forma de gato"></textarea></label>
+                <label class="campo">Altura<input type="range" id="altura" min="3" max="25" value="12"></label>
+                <fieldset><legend>Cor</legend><div class="cores" id="cor-ideia"></div></fieldset>
+                <label class="tenho"><input type="checkbox" id="referencia"><span>Tenho uma foto ou desenho para mandar</span></label>
+                <p class="acoes"><button class="botao" type="submit">Contar a ideia no WhatsApp</button></p>
+            </form>
+            <figure class="escala"><svg id="escala" viewBox="0 0 340 300" role="img"></svg><figcaption>Perto de um celular e de uma moeda de 1 real, em escala. A forma é só um exemplo.</figcaption></figure>
         </section>
 
         <section class="como" id="como" aria-labelledby="titulo-como">
