@@ -48,11 +48,29 @@ export async function conferirChave(repo, chave) {
     if (!r.permissions?.push) throw new Error('A chave só consegue ler. Dê a ela a permissão Contents: Read and write.');
 }
 
+/** As últimas publicações do catálogo, da mais nova para a mais antiga. Não precisa de chave. */
+export async function lerHistorico(repo, chave) {
+    const r = await fetch(`${API}/repos/${repo}/commits?path=${ARQUIVO}&per_page=12`, { headers: { Accept: 'application/vnd.github+json', ...(chave && { Authorization: `Bearer ${chave}` }) } });
+    if (!r.ok) throw new Error(RECADOS[r.status] ?? 'O histórico não carregou.');
+    return (await r.json()).map(({ sha, commit }) => {
+        const [titulo, ...resto] = commit.message.split('\n').filter(Boolean);
+        return { sha, quando: commit.committer.date, titulo, linhas: resto.map((l) => l.replace(/^- /, '')) };
+    });
+}
+
+/** O catálogo e o endereço das fotos como estavam numa publicação. */
+export async function lerVersao(repo, sha) {
+    const raiz = `https://raw.githubusercontent.com/${repo}/${sha}/`;
+    const r = await fetch(raiz + ARQUIVO);
+    if (!r.ok) throw new Error('Essa versão não carregou.');
+    return { dados: await r.json(), raiz };
+}
+
 /**
  * Envia dados e fotos num commit só. `lerFoto(ref)` entrega { bytes } de uma foto local.
  * Se o catálogo mudou em outro aparelho desde `versaoBase`, lança Conflito, a menos que `porCima`.
  */
-export async function publicar({ repo, chave, dados, versaoBase, lerFoto, porCima = false, andamento = () => {} }) {
+export async function publicar({ repo, chave, dados, versaoBase, lerFoto, porCima = false, resumo = [], andamento = () => {} }) {
     const gh = falar(repo, chave);
     andamento('Conferindo o catálogo no ar');
     const ramo = (await gh('GET', '')).default_branch;
@@ -84,7 +102,7 @@ export async function publicar({ repo, chave, dados, versaoBase, lerFoto, porCim
     novos.versao = new Date().toISOString();
     itens.push({ path: ARQUIVO, mode: '100644', type: 'blob', content: `${JSON.stringify(novos, null, 2)}\n` });
     const { sha: tree } = await gh('POST', '/git/trees', { base_tree: arvore, tree: itens });
-    const { sha } = await gh('POST', '/git/commits', { message: 'Atualização do catálogo', tree, parents: [ponta] });
+    const { sha } = await gh('POST', '/git/commits', { message: ['Atualização do catálogo', resumo.map((f) => `- ${f}`).join('\n')].filter(Boolean).join('\n\n'), tree, parents: [ponta] });
     try {
         await gh('PATCH', `/git/refs/heads/${ramo}`, { sha, force: false });
     } catch (falha) {
