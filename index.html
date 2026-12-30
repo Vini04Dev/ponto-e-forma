@@ -16,9 +16,11 @@
     <link rel="stylesheet" href="css/loja.css">
     <link rel="stylesheet" href="css/secoes/cena.css">
     <link rel="stylesheet" href="css/secoes/presentes.css">
+    <link rel="stylesheet" href="css/secoes/camadas.css">
     <script type="module" src="js/loja.js"></script>
     <script type="module" src="js/secoes/cena.js"></script>
     <script type="module" src="js/secoes/presentes.js"></script>
+    <script type="module" src="js/secoes/camadas.js"></script>
 </head>
 <body>
     <a class="pular" href="#catalogo">Ir para o catálogo</a>
@@ -83,6 +85,20 @@
             </div>
             <div class="leque" id="leque"></div>
             <ul class="achados" id="sugestoes" aria-live="polite"></ul>
+        </section>
+
+        <section class="camadas" id="camadas" aria-labelledby="titulo-camadas" data-fase="0">
+            <div class="preso">
+                <h2 id="titulo-camadas">Feita uma camada por vez</h2>
+                <canvas id="fatias" role="img" aria-label="Vaso sendo impresso conforme a página rola"></canvas>
+                <ol class="etapas">
+                    <li><h3>O desenho vira fatias</h3><p>No computador, a peça é cortada em camadas finas, da base até o topo.</p></li>
+                    <li><h3>O fio derrete e desenha</h3><p>O bico aquecido contorna cada camada em cima da anterior.</p></li>
+                    <li><h3>Por dentro, uma grade</h3><p>O miolo não é maciço. Por isso a peça fica leve e firme.</p></li>
+                    <li><h3>Pronta para a sua casa</h3><p>Passe o dedo e sinta as linhas: é a marca da impressão 3D.</p></li>
+                </ol>
+                <p class="contador" aria-hidden="true"><b id="camada">0</b> de 96 camadas</p>
+            </div>
         </section>
 
         <section class="nome" id="nome" aria-labelledby="titulo-nome">
