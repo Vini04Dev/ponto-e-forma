@@ -25,11 +25,29 @@ const no = async (loja, modo, fazer) => {
     });
 };
 
+// Entre publicar e o site atualizar passa cerca de um minuto. Nesse meio tempo este
+// aparelho usa o que acabou de enviar, com as fotos que ainda tem guardadas.
+const ESPERA = 10 * 60 * 1000;
+let recentes = {};
+
 /** O catálogo que está no ar. */
 export async function lerPublicado() {
-    const r = await fetch(ARQUIVO, { cache: 'no-cache' });
+    const [r, enviado] = await Promise.all([fetch(ARQUIVO, { cache: 'no-cache' }), no('geral', 'readonly', (l) => l.get('enviado')).catch(() => undefined)]);
     if (!r.ok) throw new Error('Não deu para carregar o catálogo.');
-    return r.json();
+    const noAr = await r.json();
+    if (!enviado) return noAr;
+    if (enviado.dados.versao > noAr.versao && Date.now() - enviado.quando < ESPERA) {
+        recentes = enviado.fotos;
+        return enviado.dados;
+    }
+    await no('geral', 'readwrite', (l) => l.delete('enviado')).catch(() => {});
+    return noAr;
+}
+
+/** Guarda o que acabou de ser publicado. `fotos` liga o caminho no site à foto deste aparelho. */
+export async function gravarEnviado(dados, fotos) {
+    recentes = { ...recentes, ...fotos };
+    await no('geral', 'readwrite', (l) => l.put({ dados, fotos: recentes, quando: Date.now() }, 'enviado'));
 }
 
 /** Mudanças deste aparelho ainda não publicadas: { base, dados }, ou nada. */
@@ -37,7 +55,7 @@ export const lerRascunho = () => no('geral', 'readonly', (l) => l.get('rascunho'
 export const gravarRascunho = (rascunho) => no('geral', 'readwrite', (l) => l.put(rascunho, 'rascunho'));
 export const apagarRascunho = async () => {
     await no('geral', 'readwrite', (l) => l.delete('rascunho'));
-    await no('fotos', 'readwrite', (l) => l.clear());
+    if (!(await no('geral', 'readonly', (l) => l.get('enviado')))) await no('fotos', 'readwrite', (l) => l.clear());
 };
 
 export const lerFoto = (ref) => no('fotos', 'readonly', (l) => l.get(ref));
@@ -52,6 +70,7 @@ export async function guardarFoto(blob) {
 const enderecos = new Map();
 /** Endereço que um <img> entende, venha a foto do site ou deste aparelho. */
 export async function enderecoDaFoto(ref) {
+    ref = recentes[ref] ?? ref;
     if (!ref?.startsWith('local:')) return ref;
     if (!enderecos.has(ref)) {
         const f = await lerFoto(ref);
