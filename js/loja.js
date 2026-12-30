@@ -8,6 +8,10 @@ let produtos = [];
 let categoria = '';
 let lista = guardado.ler('lista', []);
 
+/** Resolve quando o catálogo chega; as seções da página esperam por ele. */
+let avisarPronto;
+export const pronto = new Promise((ok) => (avisarPronto = ok));
+
 const achar = (id) => produtos.find((p) => p.id === id);
 
 /* Catálogo */
@@ -149,7 +153,7 @@ addEventListener('hashchange', verEndereco);
 
 /* Lista e WhatsApp */
 
-const conversar = (mensagem) => open(whats(loja.whatsapp, mensagem), '_blank', 'noopener');
+export const conversar = (mensagem) => open(whats(loja.whatsapp, mensagem), '_blank', 'noopener');
 const nomeDo = (item) => item.nome ?? achar(item.id)?.nome;
 const linha = (item) => {
     const p = achar(item.id);
@@ -294,6 +298,7 @@ async function comecar() {
     }
     desenharFiltros();
     desenharGrade();
+    avisarPronto({ loja, produtos });
     verEndereco();
 }
 comecar().catch(() => {
