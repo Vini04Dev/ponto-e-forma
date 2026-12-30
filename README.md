@@ -13,7 +13,10 @@ Product catalog for Ponto & Forma, a 3D printing studio in São Sebastião do Pa
 - **Printer:** a small WebGL scene, written without libraries, that prints four pieces layer by layer.
 - **Photo first:** the panel opens the phone camera, then crops, rotates and corrects light and color on the device.
 - **Instagram captions:** paste a caption and the panel fills in name, description, size, material, price and category. It also writes captions and draws post images.
-- **Publishing:** the panel commits products and photos to this repository through the GitHub API, in a single commit, and warns when another device published first.
+- **Many at once:** drop a batch of photos and each one becomes a hidden draft to finish later.
+- **Pricing:** filament, energy, labor and margin turn into a suggested price, next to the whole price table.
+- **Orders:** paste the customer's WhatsApp message and track the order from chat to delivery. Customer data never leaves the device.
+- **Publishing:** the panel commits products and photos to this repository through the GitHub API, in a single commit, warns when another device published first, and can bring back any earlier version.
 
 ## How publishing works
 
