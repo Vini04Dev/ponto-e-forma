@@ -14,7 +14,9 @@
     <link rel="preload" href="fontes/montserrat.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/loja.css">
+    <link rel="stylesheet" href="css/secoes/cena.css">
     <script type="module" src="js/loja.js"></script>
+    <script type="module" src="js/secoes/cena.js"></script>
 </head>
 <body>
     <a class="pular" href="#catalogo">Ir para o catálogo</a>
@@ -55,6 +57,21 @@
             <div class="filtros" id="filtros" role="group" aria-label="Categorias"></div>
             <p class="escondido" id="achados" role="status"></p>
             <ul class="grade" id="grade"></ul>
+        </section>
+
+        <section class="cena" id="destaque" aria-labelledby="titulo-cena" data-fase="0">
+            <div class="preso">
+                <div class="falas">
+                    <div><h2 id="titulo-cena">Um presépio que acende a sala</h2><p>Sagrada Família, porta-velas e bandeja, impressos em 3D.</p></div>
+                    <div><h3>10 cm de altura, 22 cm de bandeja</h3><p>Cabe no aparador, na estante ou no centro da mesa.</p></div>
+                    <div><h3>Acenda e veja o clima mudar</h3><p>Use apenas vela de LED. A vela não acompanha o kit.</p></div>
+                </div>
+                <a class="botao claro" href="#peca/kit-presepio-minimalista">Ver o kit</a>
+                <div class="janela">
+                    <img src="img/presepio-dia.webp" width="1080" height="1440" alt="Kit presépio com a vela apagada e as medidas: 10 cm de altura e 22 cm de largura" loading="lazy">
+                    <img class="noite" src="img/presepio-noite.webp" width="1080" height="1440" alt="O mesmo kit numa sala de Natal, com a vela acesa" loading="lazy">
+                </div>
+            </div>
         </section>
 
         <section class="nome" id="nome" aria-labelledby="titulo-nome">
