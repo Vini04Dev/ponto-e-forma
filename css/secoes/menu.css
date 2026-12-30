@@ -1,0 +1,15 @@
+/* Menu do celular e assinatura do rodapé */
+.abrir-menu { display: none; }
+.menu { width: min(100% - 2rem, 30rem); }
+.menu .folha { padding: 1.6rem 1.6rem calc(1.6rem + env(safe-area-inset-bottom)); }
+.menu a:not(.botao) { display: block; padding: .5rem 0; font-size: 2rem; font-weight: 600; letter-spacing: -.045em; line-height: 1.2; text-decoration: none; }
+.menu .botao { margin-top: 1.2rem; width: 100%; }
+.assinatura { font-size: min(12.6vw, 19rem); font-weight: 600; line-height: .95; letter-spacing: -.07em; white-space: nowrap; color: transparent; background: repeating-linear-gradient(to top, var(--mata) 0 .062em, rgb(38 53 42 / .16) .062em .078em) 0 100% / 100% 100%; -webkit-background-clip: text; background-clip: text; padding: .02em .08em .16em; }
+@media (max-width: 1000px) {
+    .barra nav { display: none; }
+    .barra .botao { margin-left: 0; }
+    .barra .marca { margin-right: auto; }
+    .abrir-menu { display: inline-flex; }
+}
+@media (max-width: 700px) { .menu { width: 100%; } .barra .minha { display: none; } .barra .botao.claro { text-transform: capitalize; } }
+@media (max-width: 420px) { .barra .botao { padding-inline: .95rem; } }

@@ -20,12 +20,14 @@
     <link rel="stylesheet" href="css/secoes/deperto.css">
     <link rel="stylesheet" href="css/secoes/ideia.css">
     <link rel="stylesheet" href="css/secoes/perguntas.css">
+    <link rel="stylesheet" href="css/secoes/menu.css">
     <script type="module" src="js/loja.js"></script>
     <script type="module" src="js/secoes/cena.js"></script>
     <script type="module" src="js/secoes/presentes.js"></script>
     <script type="module" src="js/secoes/camadas.js"></script>
     <script type="module" src="js/secoes/deperto.js"></script>
     <script type="module" src="js/secoes/ideia.js"></script>
+    <script type="module" src="js/secoes/menu.js"></script>
 </head>
 <body>
     <a class="pular" href="#catalogo">Ir para o catálogo</a>
@@ -35,10 +37,13 @@
         <a class="marca" href="#inicio"><img src="img/marca.svg" width="38" height="38" alt=""><span>Ponto &amp; Forma</span></a>
         <nav aria-label="Página">
             <a href="#catalogo">Catálogo</a>
+            <a href="#presentes">Presentes</a>
             <a href="#nome">Com seu nome</a>
-            <a href="#como">Como pedir</a>
+            <a href="#ideia">Sua ideia</a>
+            <a href="#perguntas">Dúvidas</a>
         </nav>
-        <button class="botao claro" id="abrir-lista" type="button">Minha lista<b id="quantos" hidden></b></button>
+        <button class="botao claro" id="abrir-lista" type="button"><span><span class="minha">Minha </span>lista</span><b id="quantos" hidden></b></button>
+        <button class="botao abrir-menu" id="abrir-menu" type="button">Menu</button>
     </header>
 
     <main>
@@ -161,8 +166,8 @@
 
     <footer class="rodape">
         <img src="img/marca.svg" width="96" height="96" alt="" loading="lazy">
-        <h2>Pensou em uma peça que não está aqui?</h2>
-        <p class="acoes"><a class="botao" data-whats="Oi! Tenho uma ideia de peça e queria saber se vocês fazem." href="#como">Contar a ideia no WhatsApp</a></p>
+        <p class="assinatura">Ponto &amp; Forma</p>
+        <p class="acoes"><a class="botao" data-whats="Oi! Vi o site da Ponto &amp; Forma e queria tirar uma dúvida." href="#como">Chamar no WhatsApp</a></p>
         <ul>
             <li><a data-link="instagram" href="https://www.instagram.com/pontoeforma.atelie3d" target="_blank" rel="noopener">Instagram</a></li>
             <li><a data-link="shopee" href="https://br.shp.ee/SsoigM2g" target="_blank" rel="noopener">Shopee</a></li>
@@ -171,6 +176,7 @@
         <p>Ponto &amp; Forma Impressão 3D, <span id="cidade">São Sebastião do Paraíso, MG</span></p>
     </footer>
 
+    <dialog class="menu" id="menu" aria-label="Menu"><div class="folha"><button class="fechar" type="button" data-fechar aria-label="Fechar"></button><nav><a href="#catalogo">Catálogo</a><a href="#presentes">Presentes</a><a href="#nome">Com seu nome</a><a href="#ideia">Sua ideia</a><a href="#camadas">Como é feita</a><a href="#como">Como pedir</a><a href="#perguntas">Dúvidas</a></nav><a class="botao" data-whats="Oi! Vi o site da Ponto &amp; Forma e queria tirar uma dúvida." href="#como">Chamar no WhatsApp</a></div></dialog>
     <dialog class="peca" id="peca" aria-labelledby="titulo-peca"></dialog>
     <dialog class="lista" id="lista" aria-labelledby="titulo-lista"></dialog>
     <div class="aviso" id="aviso" role="status"></div>
