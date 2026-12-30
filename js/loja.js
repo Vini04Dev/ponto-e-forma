@@ -12,7 +12,7 @@ const achar = (id) => produtos.find((p) => p.id === id);
 
 /* Catálogo */
 
-const cartao = (p, i) => html`<li>
+const cartao = (p, i, grande) => html`<li class="${grande && 'grande'}">
     <a href="#peca/${p.id}">
         <span class="foto"><img src="${p.vistas[0]}" width="800" height="800" alt="" ${i > 3 && 'loading=lazy'} decoding="async">${p.vistas[1] && html`<img class="outra" src="${p.vistas[1]}" width="800" height="800" alt="" loading="lazy" decoding="async">`}${p.novo && html`<em>Novidade</em>`}</span>
         <strong>${p.nome}</strong>
@@ -28,7 +28,7 @@ function desenharGrade() {
             busca.split(/\s+/).every((t) => simples(`${p.nome} ${p.categoria} ${p.descricao} ${p.material}`).includes(t)),
     );
     $('#grade').innerHTML = vistos.length
-        ? html`${vistos.map(cartao)}`
+        ? html`${vistos.map((p, i) => cartao(p, i, !categoria && !busca && vistos.length > 7 && (i === 0 || i === 5)))}`
         : html`<li class="vazio"><p>Nenhuma peça com esse nome por aqui.</p><button class="botao claro" type="button" id="limpar">Ver todas</button></li>`;
     $('#achados').textContent = plural(vistos.length, 'peça encontrada', 'peças encontradas');
 }
