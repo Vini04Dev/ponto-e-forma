@@ -156,6 +156,9 @@ h1 { font-size: clamp(3.1rem, 6.7vw, 6.4rem); line-height: .94; letter-spacing: 
     .ficha { padding: 1.3rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
     .ficha h2 { padding: 0; }
     .ficha .acoes .botao { flex: 1 1 11rem; }
+    .lista { width: 100%; }
+    .lista li { grid-template-columns: 3.6rem 1fr auto; gap: .7rem; }
+    .lista li strong { font-size: .98rem; }
     .lista .folha { padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
     .nome { grid-template-columns: 1fr; padding-block: 4rem; gap: 1rem; border-radius: 2.2rem; }
     .dizer { display: contents; }
