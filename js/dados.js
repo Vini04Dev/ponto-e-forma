@@ -58,6 +58,10 @@ export const apagarRascunho = async () => {
     if (!(await no('geral', 'readonly', (l) => l.get('enviado')))) await no('fotos', 'readwrite', (l) => l.clear());
 };
 
+/** Encomendas e contas de custo: só neste aparelho, nunca publicadas. */
+export const lerCaderno = (nome, padrao) => no('geral', 'readonly', (l) => l.get(`caderno-${nome}`)).then((v) => v ?? padrao, () => padrao);
+export const gravarCaderno = (nome, valor) => no('geral', 'readwrite', (l) => l.put(valor, `caderno-${nome}`));
+
 export const lerFoto = (ref) => no('fotos', 'readonly', (l) => l.get(ref));
 /** Guarda a foto como bytes: o Safari antigo perde Blob no IndexedDB. */
 export async function guardarFoto(blob) {
