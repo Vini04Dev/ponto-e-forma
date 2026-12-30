@@ -51,7 +51,7 @@ addEventListener('redesenhar', () => desenhar());
 /* Menu lateral: fixo no computador, gaveta no celular */
 
 const lateral = $('#lateral');
-const estreito = matchMedia('(max-width: 900px)');
+const estreito = matchMedia('(max-width: 1000px)');
 function gaveta(aberta) {
     lateral.classList.toggle('aberta', aberta);
     lateral.inert = estreito.matches && !aberta;

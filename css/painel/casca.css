@@ -37,7 +37,7 @@ dialog .aviso { left: 50%; }
 .procurar li img { border-radius: .8rem; aspect-ratio: 1; object-fit: cover; }
 .procurar [data-marcado], .procurar li button:hover { background: #dfe6d6; }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
     .lateral { inset: .7rem auto .7rem .7rem; width: min(19rem, 100vw - 4.5rem); translate: -110%; visibility: hidden; transition: translate .38s cubic-bezier(.2, .9, .25, 1), visibility 0s .38s; }
     .lateral.aberta { translate: none; visibility: visible; transition-delay: 0s; }
     .lateral kbd { display: none; }
