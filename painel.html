@@ -9,22 +9,40 @@
     <link rel="icon" href="img/marca.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/painel.css">
+    <link rel="stylesheet" href="css/painel/casca.css">
+    <link rel="stylesheet" href="css/painel/telas.css">
     <script type="module" src="js/painel.js"></script>
 </head>
 <body>
-    <header class="barra">
-        <a class="marca" href="index.html"><img src="img/marca.svg" width="38" height="38" alt=""><span>Painel</span></a>
-        <nav aria-label="Partes do painel">
-            <a href="#pecas">Peças</a>
+    <a class="pular" href="#tela">Ir para o conteúdo</a>
+    <button class="veu" id="veu" type="button" aria-label="Fechar o menu" hidden></button>
+    <aside class="lateral" id="lateral" aria-label="Menu do painel">
+        <a class="marca" href="#inicio"><img src="img/marca.svg" width="46" height="46" alt=""><span>Ponto &amp; Forma<small>Painel do ateliê</small></span></a>
+        <button class="abrir-busca" type="button" data-buscar><span>Buscar</span><kbd>Ctrl K</kbd></button>
+        <nav aria-label="Painel">
+            <a href="#inicio">Início</a>
+            <a href="#pecas">Peças<b data-conta="pecas"></b></a>
+            <a href="#precos">Preços</a>
+            <a href="#encomendas">Encomendas<b data-conta="encomendas"></b></a>
+            <a href="#divulgar">Divulgar</a>
             <a href="#loja">Loja</a>
-            <a href="#publicar">Publicar<b id="mudancas" hidden></b></a>
+            <a href="#publicar">Publicar</a>
         </nav>
-    </header>
-    <main id="tela"><p class="carregando">Abrindo o catálogo</p></main>
+        <div class="situacao" id="situacao"></div>
+    </aside>
+    <main id="tela" tabindex="-1"><p class="carregando">Abrindo o catálogo</p></main>
+    <nav class="doca" aria-label="Atalhos">
+        <a href="#inicio">Início</a>
+        <a href="#pecas">Peças</a>
+        <a href="#encomendas">Pedidos</a>
+        <button type="button" id="abrir-lateral" aria-expanded="false" aria-controls="lateral">Menu<b data-conta="mudancas" hidden></b></button>
+    </nav>
     <input id="camera" type="file" accept="image/*" capture="environment" hidden>
     <input id="galeria" type="file" accept="image/*" multiple hidden>
     <input id="copia" type="file" accept=".json,application/json" hidden>
     <dialog class="editor" id="editor" aria-labelledby="titulo-editor"></dialog>
+    <dialog class="encomenda" id="encomenda" aria-labelledby="titulo-encomenda"></dialog>
+    <dialog class="procurar" id="procurar" aria-label="Buscar no painel"></dialog>
     <dialog class="foto" id="foto" aria-labelledby="titulo-foto"></dialog>
     <dialog class="pergunta" id="pergunta" aria-labelledby="titulo-pergunta"></dialog>
     <div class="aviso" id="aviso" role="status"></div>
