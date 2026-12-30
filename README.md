@@ -10,7 +10,8 @@ Product catalog for Ponto & Forma, a 3D printing studio in São Sebastião do Pa
 
 - **Catalog:** search, categories, piece details with photos, sizes and colors, and a list that becomes a WhatsApp message.
 - **Name keychain:** customers type a name, choose lettering and colors, and see the piece before asking for a price.
-- **Printer:** a small WebGL scene, written without libraries, that prints four pieces layer by layer.
+- **Printer:** a small WebGL scene, written without libraries, that prints four pieces layer by layer. Further down, scrolling the page prints a vase.
+- **Gift finder and custom orders:** pick who the gift is for, or describe an idea and see its size next to a phone, to scale.
 - **Photo first:** the panel opens the phone camera, then crops, rotates and corrects light and color on the device.
 - **Instagram captions:** paste a caption and the panel fills in name, description, size, material, price and category. It also writes captions and draws post images.
 - **Publishing:** the panel commits products and photos to this repository through the GitHub API, in a single commit, and warns when another device published first.
