@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Painel da Ponto &amp; Forma</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#f7efe4">
+    <link rel="icon" href="img/marca.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/painel.css">
+    <script type="module" src="js/painel.js"></script>
+</head>
+<body>
+    <header class="barra">
+        <a class="marca" href="index.html"><img src="img/marca.svg" width="38" height="38" alt=""><span>Painel</span></a>
+        <nav aria-label="Partes do painel">
+            <a href="#pecas">Peças</a>
+            <a href="#loja">Loja</a>
+            <a href="#publicar">Publicar<b id="mudancas" hidden></b></a>
+        </nav>
+    </header>
+    <main id="tela"><p class="carregando">Abrindo o catálogo</p></main>
+    <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+    <input id="galeria" type="file" accept="image/*" multiple hidden>
+    <input id="copia" type="file" accept=".json,application/json" hidden>
+    <dialog class="editor" id="editor" aria-labelledby="titulo-editor"></dialog>
+    <dialog class="foto" id="foto" aria-labelledby="titulo-foto"></dialog>
+    <dialog class="pergunta" id="pergunta" aria-labelledby="titulo-pergunta"></dialog>
+    <div class="aviso" id="aviso" role="status"></div>
+</body>
+</html>
