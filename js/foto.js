@@ -67,6 +67,20 @@ export function aplicar(ctx, lado, curvas) {
     ctx.putImageData(d, 0, 0);
 }
 
+/** Ajuste sem perguntar nada: recorte no meio, luz e cor corrigidas. */
+export function prepararFoto(img) {
+    const c = document.createElement('canvas');
+    c.width = c.height = LADO;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    const k = LADO / Math.min(img.width, img.height);
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, LADO, LADO);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, (LADO - img.width * k) / 2, (LADO - img.height * k) / 2, img.width * k, img.height * k);
+    aplicar(g, LADO, tabelas(medirLuz(g.getImageData(0, 0, LADO, LADO).data), { melhorar: true, claro: 0, fundo: 0 }));
+    return new Promise((ok, falha) => c.toBlob((b) => (b ? ok(b) : falha(new Error('A foto não pôde ser guardada.'))), 'image/jpeg', 0.84));
+}
+
 /** Abre o ajuste num diálogo. Devolve o JPG pronto, ou nada se a pessoa desistir. */
 export function ajustarFoto(dialogo, original, titulo = 'Ajustar a foto') {
     let img = original;
