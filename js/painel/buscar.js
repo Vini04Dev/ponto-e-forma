@@ -15,6 +15,11 @@ const TELAS = [
     ['loja', 'Contatos e categorias'],
     ['publicar', 'Publicar'],
 ];
+const ACOES = [
+    ['pecas/nova', 'Nova peça'],
+    ['encomendas/nova', 'Nova encomenda'],
+    ['loja/nova', 'Nova categoria'],
+];
 const d = $('#procurar');
 prepararDialogo(d);
 
@@ -36,8 +41,9 @@ export async function buscar() {
         const bate = (...v) => simples(v.join(' ')).includes(t);
         ul.innerHTML = html`
             ${TELAS.filter(([, n]) => bate(n)).map(([k, n]) => html`<li><button type="button" data-tela="${k}"><strong>${n}</strong><small>Tela</small></button></li>`)}
+            ${ACOES.filter(([, n]) => bate(n)).map(([k, n]) => html`<li><button type="button" data-tela="${k}"><strong>${n}</strong><small>Criar</small></button></li>`)}
             ${t && estado.dados.produtos.filter((p) => bate(p.nome, p.categoria)).slice(0, 8).map((p) => html`<li><button type="button" data-peca="${p.id}"><img data-ref="${p.fotos[0] ?? 'img/sem-foto.svg'}" width="44" height="44" alt=""><strong>${p.nome}</strong><small>Peça</small></button></li>`)}
-            ${t && encomendas.filter((e) => bate(e.cliente, e.pedido)).slice(0, 5).map((e) => html`<li><button type="button" data-tela="encomendas"><strong>${e.cliente || e.pedido.split('\n')[0]}</strong><small>Encomenda</small></button></li>`)}`;
+            ${t && encomendas.filter((e) => bate(e.cliente, e.pedido)).slice(0, 5).map((e) => html`<li><button type="button" data-tela="encomendas/${e.id}"><strong>${e.cliente || e.pedido.split('\n')[0]}</strong><small>Encomenda</small></button></li>`)}`;
         if (!ul.querySelector('button')) ul.innerHTML = html`<li class="nota">Nada com esse nome.</li>`;
         mostrarFotos(ul);
         marcar(0);
