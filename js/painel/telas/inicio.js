@@ -17,7 +17,7 @@ export async function abrir(raiz) {
     const conta = (f) => produtos.filter(f).length;
     const tarefas = [
         [urgentes, 'encomenda com prazo chegando', 'encomendas com prazo chegando', 'encomendas'],
-        [mudancas().length, 'mudança esperando publicação', 'mudanças esperando publicação', 'publicar'],
+        [mudancas().length, 'mudança para publicar', 'mudanças para publicar', 'publicar'],
         [conta((p) => !p.visivel), 'peça escondida do site', 'peças escondidas do site', 'pecas/fora'],
         [conta((p) => !p.preco), 'peça sem preço', 'peças sem preço', 'precos'],
         [conta((p) => !p.medidas), 'peça sem medidas', 'peças sem medidas', 'pecas/medidas'],

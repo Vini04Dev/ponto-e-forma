@@ -43,7 +43,7 @@ async function contar() {
             b.hidden = !v;
             b.textContent = v;
         }
-    $('#situacao').innerHTML = html`<p>${n ? plural(n, 'mudança para publicar', 'mudanças para publicar') : 'O site está em dia'}</p>${n > 0 && html`<a class="botao" href="#publicar">Revisar e publicar</a>`}<a class="link" href="index.html">Ver a loja</a>`;
+    $('#situacao').innerHTML = html`<p>${n ? plural(n, 'mudança pronta', 'mudanças prontas') : 'Tudo publicado'}</p>${n > 0 && html`<a class="botao" href="#publicar">Publicar</a>`}<a class="link" href="index.html">Ver a loja</a>`;
 }
 aoMudar(contar);
 addEventListener('redesenhar', () => desenhar());

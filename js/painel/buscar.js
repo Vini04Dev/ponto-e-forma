@@ -12,7 +12,7 @@ const TELAS = [
     ['encomendas', 'Encomendas'],
     ['divulgar', 'Divulgar no Instagram'],
     ['loja', 'Contatos e categorias'],
-    ['publicar', 'Publicar, cópia e histórico'],
+    ['publicar', 'Publicar'],
 ];
 const d = $('#procurar');
 prepararDialogo(d);

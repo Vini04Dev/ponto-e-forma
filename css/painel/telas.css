@@ -109,15 +109,9 @@ output strong { display: block; font-size: 3.2rem; font-weight: 600; letter-spac
 .tiras :checked + img { outline: 3px solid var(--verde); outline-offset: 2px; }
 .tiras :focus-visible + img { outline: 3px solid var(--brasa); outline-offset: 2px; }
 
-/* Loja e publicar */
-.lado-a-lado, .tela.publicar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; align-items: start; }
-.lado-a-lado section, .publicar section { display: grid; gap: 1.1rem; min-width: 0; }
-.publicar section:first-child, .publicar .larga { grid-column: 1 / -1; }
-.publicar .acoes { align-items: center; }
-.historico li { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: .9rem 0; border-bottom: 1.5px solid rgb(69 87 63 / .14); }
-.historico strong { display: block; font-weight: 600; }
-.historico span { color: var(--suave); }
-.historico button { flex: none; }
+/* Loja */
+.lado-a-lado { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; align-items: start; }
+.lado-a-lado section { display: grid; gap: 1.1rem; min-width: 0; }
 
 @media (max-width: 1250px) {
     .contas { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 1.8rem; }
@@ -132,7 +126,7 @@ output strong { display: block; font-size: 3.2rem; font-weight: 600; letter-spac
 }
 @media (max-width: 760px) {
     .tela { gap: 1.5rem; }
-    .mesa, .contas, .estudio, .lado-a-lado, .tela.publicar { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .mesa, .contas, .estudio, .lado-a-lado { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
     .pilha { padding: 1.4rem 1.2rem; border-radius: 1.8rem; }
     .pilha button { min-height: 2.75rem; }
     .entregas li { grid-template-columns: 1fr auto; gap: .1rem .8rem; }
