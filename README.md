@@ -1,6 +1,6 @@
 # Ponto & Forma
 
-Product catalog for Ponto & Forma, a 3D printing studio in São Sebastião do Paraíso, Brazil. Customers browse the pieces, build a list and send it by WhatsApp. The owner photographs and registers products from a phone, with no server and no monthly cost.
+Product catalog for Ponto & Forma, a 3D printing studio in São Sebastião do Paraíso, Brazil. Customers browse the pieces, build a list and send it by WhatsApp. The owner photographs and registers products from a phone.
 
 ![The catalog's opening screen, with a tree being printed](docs/preview.webp)
 
@@ -15,14 +15,12 @@ Product catalog for Ponto & Forma, a 3D printing studio in São Sebastião do Pa
 - **Instagram captions:** paste a caption and the panel fills in name, description, size, material, price and category. It also writes captions and draws post images.
 - **Many at once:** drop a batch of photos and each one becomes a hidden draft to finish later.
 - **Pricing:** filament, energy, labor and margin turn into a suggested price, next to the whole price table.
-- **Orders:** paste the customer's WhatsApp message and track the order from chat to delivery. Customer data never leaves the device.
-- **Publishing:** the panel commits products and photos to this repository through the GitHub API, in a single commit, warns when another device published first, and can bring back any earlier version.
+- **Orders:** paste the customer's WhatsApp message to fill in name, phone, items, total and date, then track the order from chat to delivery. Customer data never leaves the device.
+- **Publishing:** the panel lists what changed and publishes with one tap. In this demo it applies to the current browser only.
 
-## How publishing works
+## Data
 
-`catalogo/produtos.json` is the database, and GitHub Pages serves it. Unpublished changes stay in the browser (IndexedDB). Publishing needs a fine-grained token limited to this repository with *Contents: read and write*. It is typed once in the panel and stored only on that device. Without a token, the panel still works as a demo.
-
-Since the panel commits to `main`, run `git pull` before pushing code.
+`catalogo/produtos.json` is the catalog. Changes, photos and orders made in the panel stay in the browser (IndexedDB), so anyone can try it without affecting the site. A real backend would replace `publicar` and `lerPublicado` in `js/dados.js`.
 
 ## Running
 
