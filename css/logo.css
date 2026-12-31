@@ -1,25 +1,11 @@
-/* A logo em movimento: o bico vai e volta, o cubo sobe e o anel se fecha em volta. Parada, ela é o desenho completo. */
-.logo { --ciclo: 9s; display: block; overflow: visible; }
+/* A logo em movimento. O cubo e o anel são desenhados quadro a quadro em js/secoes/anel.js. */
+.logo { display: block; overflow: visible; }
 .logo :is(.cresce, .fio, .astro) { transform-box: fill-box; }
-.logo .cresce { transform-origin: 50% 100%; animation: marca-cresce var(--ciclo) linear infinite; }
-.logo .desce { animation: marca-tampa var(--ciclo) linear infinite; }
-.logo .fio { transform-origin: 50% 0; animation: marca-fio var(--ciclo) linear infinite; }
-.logo .cabeca { animation: marca-cabeca var(--ciclo) ease-in-out infinite; }
-.logo .peca-marca { animation: marca-peca var(--ciclo) linear infinite; }
-.logo .gomo { animation: marca-anel var(--ciclo) linear calc(var(--i) * .034s) infinite backwards; }
-.logo .astro { transform-origin: 50% 50%; animation: marca-astro var(--ciclo) ease-in-out infinite; }
-.logo .astro.b { animation-delay: .22s; }
+.logo .cresce { transform-origin: 50% 100%; }
+.logo .fio { transform-origin: 50% 0; }
+.logo .astro { transform-origin: 50% 50%; }
 .logo .aro { stroke-dasharray: 1; animation: marca-aro 1.3s cubic-bezier(.6, 0, .25, 1) both; }
 .logo .aro.dentro { animation-delay: .25s; }
 .logo .dizer { animation: marca-dizer .8s .5s ease-out both; }
-/* Pequena, na barra, ela descansa depois de terminar a volta */
-.logo.quieta * { animation: none; }
-@keyframes marca-cresce { 0% { transform: scaleY(.02); } 52%, 100% { transform: scaleY(1); } }
-@keyframes marca-tampa { 0% { transform: translateY(121px); } 52%, 100% { transform: translateY(0); } }
-@keyframes marca-fio { 0% { transform: scaleY(3.6); } 52%, 100% { transform: scaleY(1); } }
-@keyframes marca-cabeca { 0%, 56%, 100% { transform: translateX(0); } 5%, 19%, 33%, 47% { transform: translateX(-56px); } 12%, 26%, 40% { transform: translateX(56px); } }
-@keyframes marca-peca { 0% { opacity: 0; } 2%, 91% { opacity: 1; } 95%, 100% { opacity: 0; } }
-@keyframes marca-anel { 0%, 56% { opacity: 0; } 57%, 86% { opacity: 1; } 90%, 100% { opacity: 0; } }
-@keyframes marca-astro { 0%, 60%, 100% { transform: scale(.62); } 69% { transform: scale(1.18); } 74%, 90% { transform: scale(1); } }
 @keyframes marca-aro { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes marca-dizer { from { opacity: 0; transform: translateY(24px); } }

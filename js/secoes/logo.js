@@ -1,5 +1,6 @@
 // A logo grande da abertura encolhe com a rolagem até virar a marca da barra.
 import { $ } from '../util.js';
+import { animar } from './anel.js';
 
 const logo = $('#logo');
 const vaga = $('#vaga'); // o lugar dela na barra
@@ -8,9 +9,8 @@ const miolo = $('.miolo', logo);
 const some = logo.querySelectorAll('.dizer, .dentro, .astro');
 const aro = $('.aro', logo);
 const marca = vaga.parentElement;
-const CICLO = 9000;
+const movimento = animar(logo);
 let ultima = '';
-let descanso = 0;
 
 const suave = (t) => t * t * (3 - 2 * t);
 const entre = (a, b, t) => a + (b - a) * t;
@@ -38,18 +38,7 @@ function pintar() {
     miolo.setAttribute('transform', `translate(${entre(0, 500 - 506 * 1.72, q).toFixed(1)} ${entre(0, 520 - 290 * 1.72, q).toFixed(1)}) scale(${entre(1, 1.72, q).toFixed(3)})`);
     aro.setAttribute('stroke-width', entre(26, 44, q).toFixed(1));
     marca.style.setProperty('--nome', Math.max(0, (p - 0.8) / 0.2).toFixed(3));
-    descansar(p === 1);
-}
-/** Já na barra, termina de montar o cubo e para, para não gastar bateria. */
-function descansar(sim) {
-    if (!sim) {
-        clearTimeout(descanso);
-        descanso = 0;
-        logo.classList.remove('quieta');
-    } else if (!descanso) {
-        const agora = (logo.querySelector('.desce').getAnimations()[0]?.currentTime ?? 0) % CICLO;
-        descanso = setTimeout(() => logo.classList.add('quieta'), (CICLO * 0.76 - agora + CICLO) % CICLO);
-    }
+    movimento.descansar(p === 1);
 }
 let quadro = 0;
 const pedir = () => (quadro ||= requestAnimationFrame(pintar));
