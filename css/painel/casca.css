@@ -2,7 +2,7 @@
 body { --menu: 17rem; }
 .lateral { position: fixed; z-index: 30; inset: 1rem auto 1rem 1rem; width: var(--menu); display: flex; flex-direction: column; gap: 1.1rem; padding: 1.1rem; border-radius: 2.2rem; background: var(--mata) radial-gradient(24rem 20rem at 20% 100%, #55704f, transparent 75%); color: #f7efe4; overflow-y: auto; scrollbar-width: none; box-shadow: 0 1.6rem 3rem -1.8rem rgb(20 30 20 / .8); }
 .lateral .marca { display: flex; align-items: center; gap: .8rem; padding: .2rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; text-decoration: none; }
-.lateral .marca img { border-radius: 50%; background: var(--creme); }
+.lateral .marca .logo { flex: none; }
 .lateral .marca small { display: block; color: #c9d3c1; font-weight: 400; font-size: .86rem; letter-spacing: 0; }
 .abrir-busca { display: flex; align-items: center; justify-content: space-between; min-height: 2.9rem; padding: 0 .7rem 0 1.1rem; border: 0; border-radius: 99px; background: rgb(255 255 255 / .1); color: #dfe6d6; }
 .abrir-busca:hover { background: rgb(255 255 255 / .16); }
