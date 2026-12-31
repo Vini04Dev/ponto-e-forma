@@ -7,11 +7,12 @@ import * as inicio from './painel/telas/inicio.js';
 import * as pecas from './painel/telas/pecas.js';
 import * as precos from './painel/telas/precos.js';
 import * as encomendas from './painel/telas/encomendas.js';
+import * as relatorios from './painel/telas/relatorios.js';
 import * as divulgar from './painel/telas/divulgar.js';
 import * as loja from './painel/telas/loja.js';
 import * as publicar from './painel/telas/publicar.js';
 
-const TELAS = { inicio, pecas, precos, encomendas, divulgar, loja, publicar };
+const TELAS = { inicio, pecas, precos, encomendas, relatorios, divulgar, loja, publicar };
 const main = $('#tela');
 
 /** O endereço diz a tela e, às vezes, um detalhe: #pecas/medidas, #divulgar/id-da-peca. */

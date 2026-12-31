@@ -10,6 +10,7 @@ const TELAS = [
     ['pecas', 'Peças'],
     ['precos', 'Preços e custo'],
     ['encomendas', 'Encomendas'],
+    ['relatorios', 'Relatórios, vendas e estoque'],
     ['divulgar', 'Divulgar no Instagram'],
     ['loja', 'Contatos e categorias'],
     ['publicar', 'Publicar'],
