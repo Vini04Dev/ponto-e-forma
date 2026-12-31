@@ -1,5 +1,5 @@
 // Peças de tela que mais de uma parte do painel usa.
-import { $, $$, html, prepararDialogo } from '../util.js';
+import { $, $$, avisar, html, prepararDialogo } from '../util.js';
 import { enderecoDaFoto } from '../dados.js';
 
 /** Pergunta de sim ou não. Devolve true só se a pessoa confirmar. */
@@ -9,6 +9,26 @@ export function perguntar(titulo, texto, sim, perigo = false) {
     d.returnValue = '';
     d.showModal();
     return new Promise((ok) => d.addEventListener('close', () => ok(d.returnValue === 'sim'), { once: true }));
+}
+
+/** Pergunta um texto curto. Devolve o que foi escrito, ou vazio se a pessoa desistir. `problema` diz o que está errado. */
+export function perguntarTexto(titulo, rotulo, botao, { maximo, exemplo, problema }) {
+    const d = $('#pergunta');
+    d.innerHTML = html`<form class="folha" novalidate><h2 id="titulo-pergunta">${titulo}</h2><label class="campo">${rotulo}<input name="texto" maxlength="${maximo}" placeholder="Ex: ${exemplo}" autocomplete="off" autofocus></label><p class="acoes"><button class="botao">${botao}</button><button class="botao claro" type="button" data-fechar>Cancelar</button></p></form>`;
+    let resposta = '';
+    $('form', d).addEventListener('submit', (e) => {
+        e.preventDefault();
+        const campo = e.target.elements.texto;
+        const erro = problema(campo.value.trim());
+        if (erro) {
+            avisar(erro, true);
+            return campo.focus();
+        }
+        resposta = campo.value.trim();
+        d.close();
+    });
+    d.showModal();
+    return new Promise((ok) => d.addEventListener('close', () => ok(resposta), { once: true }));
 }
 
 /** Preenche as fotos que moram neste aparelho depois de desenhar. */
