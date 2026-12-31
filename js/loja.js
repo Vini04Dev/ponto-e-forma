@@ -7,6 +7,8 @@ let loja = { whatsapp: '5519993838416' };
 let produtos = [];
 let categoria = '';
 let lista = guardado.ler('lista', []);
+// Nome e data vão na mensagem, para o ateliê não precisar perguntar.
+const quem = guardado.ler('quem', { nome: '', prazo: '' });
 
 /** Resolve quando o catálogo chega; as seções da página esperam por ele. */
 let avisarPronto;
@@ -39,7 +41,8 @@ function desenharGrade() {
 
 function desenharFiltros() {
     const usadas = loja.categorias.filter((c) => produtos.some((p) => p.categoria === c));
-    $('#filtros').innerHTML = html`${['', ...usadas].map((c) => html`<button type="button" data-categoria="${c}" aria-pressed="${c === categoria}">${c || 'Tudo'}</button>`)}`;
+    const foto = (c) => (c ? produtos.find((p) => p.categoria === c).vistas[0] : 'img/marca.svg');
+    $('#filtros').innerHTML = html`${['', ...usadas].map((c) => html`<button type="button" data-categoria="${c}" aria-pressed="${c === categoria}"><img src="${foto(c)}" width="83" height="83" alt="">${c || 'Tudo'}</button>`)}`;
 }
 
 $('#busca').addEventListener('input', desenharGrade);
@@ -182,6 +185,9 @@ function salvarLista() {
     $('#quantos').textContent = total;
 }
 
+/** As linhas com o nome e a data de quem pede, quando preenchidos. */
+const assinar = () => [quem.nome.trim() && `\nMeu nome: ${quem.nome.trim()}`, quem.prazo && `\nPreciso para: ${quem.prazo.split('-').reverse().join('/')}`, '\n'].filter(Boolean).join('');
+
 const janela = $('#lista');
 prepararDialogo(janela);
 function desenharLista() {
@@ -197,12 +203,17 @@ function desenharLista() {
                           <div class="conta"><button type="button" data-menos="${i}" aria-label="Tirar um de ${nomeDo(item)}">−</button><b>${item.quantidade}</b><button type="button" data-mais="${i}" aria-label="Mais um de ${nomeDo(item)}">+</button></div>
                       </li>`,
                   )}</ul>
+                  <div class="dados"><label class="campo">Seu nome<input name="nome" value="${quem.nome}" maxlength="60" autocomplete="name"></label><label class="campo">Para quando?<input name="prazo" type="date" value="${quem.prazo}"></label></div>
                   <p class="acoes"><button class="botao" type="button" id="enviar">Enviar no WhatsApp</button></p>
                   <p class="nota">Nada é cobrado aqui. O valor e a entrega são combinados na conversa.</p>`
                 : html`<p>Sua lista está vazia. Abra uma peça e toque em Guardar na lista.</p><p class="acoes"><button class="botao" type="button" data-fechar>Ver o catálogo</button></p>`
         }
     </div>`;
 }
+janela.addEventListener('input', (e) => {
+    quem[e.target.name] = e.target.value;
+    guardado.gravar('quem', quem);
+});
 $('#abrir-lista').addEventListener('click', () => {
     desenharLista();
     janela.showModal();
@@ -216,7 +227,7 @@ janela.addEventListener('click', (e) => {
         desenharLista();
         ($(`[data-${mais ? 'mais' : 'menos'}="${mais ?? menos}"]`, janela) ?? $('.fechar', janela)).focus();
     }
-    if (e.target.id === 'enviar') conversar(`Oi! Fiz esta lista no site da Ponto & Forma:\n\n${lista.map(linha).join('\n')}\n\nPode me passar os valores?`);
+    if (e.target.id === 'enviar') conversar(`Oi! Fiz esta lista no site da Ponto & Forma:\n\n${lista.map(linha).join('\n')}\n${assinar()}\nPode me passar os valores?`);
 });
 
 /* Chaveiro com nome */
@@ -247,7 +258,7 @@ $('#form-nome').addEventListener('submit', (e) => {
     }
     const l = LETRAS[chaveiro.letra];
     conversar(
-        `Oi! Montei um chaveiro no site:\n\nNome: ${nome}\nLetra: ${l.nome.toLowerCase()}\nCor do nome: ${chaveiro.cor[0].toLowerCase()}${l.contorno ? `\nContorno: ${chaveiro.contorno[0].toLowerCase()}` : ''}\n\nQuanto fica?`,
+        `Oi! Montei um chaveiro no site:\n\nNome no chaveiro: ${nome}\nLetra: ${l.nome.toLowerCase()}\nCor do nome: ${chaveiro.cor[0].toLowerCase()}${l.contorno ? `\nContorno: ${chaveiro.contorno[0].toLowerCase()}` : ''}\n\nQuanto fica?`,
     );
 });
 // A peça inclina de leve com o cursor.
@@ -277,6 +288,9 @@ if (maquina) {
 } else $('.maquina').classList.add('sem');
 
 /* Início */
+
+// No celular a barra só aparece depois do perfil.
+new IntersectionObserver(([e]) => document.documentElement.classList.toggle('no-perfil', e.isIntersecting), { rootMargin: '-45% 0px 0px' }).observe($('#inicio'));
 
 async function comecar() {
     const rascunho = await lerRascunho();
