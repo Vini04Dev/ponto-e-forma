@@ -21,7 +21,7 @@ function entrega(e) {
     return html`<li><a class="${!data ? 'sem-data' : falta < 0 ? 'passou' : falta <= 2 ? 'perto' : ''}" href="#encomendas/${e.id}">
         <span class="folhinha">${data ? html`${data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}<b>${d}</b>${data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}` : 'Marcar prazo'}</span>
         <span class="entrega">
-            <div><span><strong>${e.cliente || 'Sem nome'}</strong>${itens.map((i) => html`<small>${i}</small>`)}</span>${p && html`<img data-ref="${p.fotos[0]}" width="60" height="60" alt="">`}</div>
+            <div><span><strong>${e.cliente || 'Sem nome'}</strong>${itens.map((i) => html`<small>${i}</small>`)}</span>${p && html`<img data-ref="${p.fotos[0] ?? 'img/sem-foto.svg'}" width="60" height="60" alt="">`}</div>
             <span><span class="andamento" aria-hidden="true">${[0, 1, 2].map((i) => html`<i class="${i <= e.etapa && 'feito'}"></i>`)}</span><p><span>${ETAPAS[e.etapa]}${e.valor > 0 && html`<span class="valor">, ${real(e.valor)}</span>`}</span><em class="${falta < 0 && 'atrasada'}">${data ? dizerPrazo(e.prazo) : 'sem prazo'}</em></p></span>
         </span>
     </a></li>`;
