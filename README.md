@@ -10,8 +10,9 @@ Product catalog for Ponto & Forma, a 3D printing studio in São Sebastião do Pa
 
 - **Catalog:** search, categories, piece details with photos, sizes and colors, and a list that becomes a WhatsApp message.
 - **Name keychain:** customers type a name, choose lettering and colors, and see the piece before asking for a price.
-- **Animated logo:** the studio's badge redrawn as SVG. It prints its own cube in a loop and shrinks into the navigation bar as the page scrolls.
-- **Five pieces in 3D:** a pencil holder, a cat, a house, a tree and a gift box, modeled in code with Three.js. Scrolling prints one after the other, with the infill visible at the cut.
+- **Animated logo:** the studio's badge redrawn as SVG. It prints its own cube once, then a ribbon keeps circling it, and it shrinks into the navigation bar as the page scrolls.
+- **Five pieces in 3D:** a pencil holder, a cat, a house, a tree and a gift box, modeled in code with Three.js. Scrolling prints one after the other, with the infill visible at the cut. Each one can be recolored before asking for it.
+- **Consistent catalog photos:** every piece is cut out onto the same backdrop, and the original photos stay inside its page.
 - **Custom orders:** describe an idea and see its size next to a phone, to scale.
 - **Photo first:** the panel opens the phone camera, then crops, rotates and corrects light and color on the device.
 - **Instagram captions:** paste a caption and the panel fills in name, description, size, material, price and category. It also writes captions and draws post images.
