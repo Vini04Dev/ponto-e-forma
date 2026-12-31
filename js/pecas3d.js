@@ -28,6 +28,13 @@ export function criarPecas(material) {
         return m;
     };
     const extrudar = (forma, depth, b = 0.018) => new T.ExtrudeGeometry(forma, { depth: depth - 2 * b, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 28 }).translate(0, 0, b);
+    /** Troca a cor da peça. Cada tinta diz a cor de fábrica e como a cor nova chega nela. */
+    const tinta = (cor, op, conta = (c) => c) => {
+        const m = mat(cor, op);
+        const original = m.color.clone();
+        return (nova) => ({ material: m, alvo: nova ? conta(new T.Color(nova)) : original });
+    };
+    const mais = (alvo, k) => (c) => c.lerp(new T.Color(alvo), k);
     /** Caixa de cantos arredondados, com a base em y = 0. */
     const caixa = (l, a, p, r = 0.03) => {
         const s = new T.Shape();
@@ -90,7 +97,7 @@ export function criarPecas(material) {
             solto.add(caneta);
         }
         g.add(solto);
-        return { grupo: g, altura: A, solto };
+        return { grupo: g, altura: A, solto, tintas: [tinta(cor)] };
     }
 
     function gatinho() {
@@ -112,6 +119,14 @@ export function criarPecas(material) {
             const h = Math.max(0, Math.min(1, ((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2)));
             return Math.hypot(x - a[0] - d[0] * h, y - a[1] - d[1] * h, z - a[2] - d[2] * h) - ra - (rb - ra) * h;
         };
+        // O rabo sai de trás, encosta no chão e sobe em curva ao lado do corpo.
+        const curva = new T.CatmullRomCurve3([V(0.12, 0.13, -0.22), V(0.34, 0.095, -0.25), V(0.52, 0.13, -0.2), V(0.605, 0.29, -0.15), V(0.555, 0.46, -0.13), V(0.53, 0.6, -0.12), V(0.6, 0.71, -0.11)]).getSpacedPoints(22).map((p) => p.toArray());
+        const grosso = (i) => 0.086 - 0.022 * (i / 22);
+        const rabo = (x, y, z) => {
+            let d = 9;
+            for (let i = 0; i < 22; i++) d = Math.min(d, gota(x, y, z, curva[i], curva[i + 1], grosso(i), grosso(i + 1)));
+            return d;
+        };
         const forma = (x0, y, z) => {
             const x = Math.abs(x0);
             let d = ovo(x, y, z, 0, 0.36, -0.04, 0.36, 0.44, 0.33);
@@ -120,8 +135,7 @@ export function criarPecas(material) {
             d = min(d, gota(x, y, z, [0.115, 0.5, 0.2], [0.12, 0.09, 0.3], 0.1, 0.088), 0.06);
             d = min(d, ovo(x, y, z, 0.12, 0.065, 0.35, 0.1, 0.075, 0.12), 0.04);
             d = min(d, ovo(x, y, z, 0.31, 0.06, 0.26, 0.095, 0.07, 0.13), 0.04);
-            d = min(d, gota(x0, y, z, [0.3, 0.09, -0.26], [0.47, 0.1, 0.02], 0.09, 0.075), 0.06);
-            d = min(d, gota(x0, y, z, [0.47, 0.1, 0.02], [0.44, 0.14, 0.2], 0.075, 0.065), 0.04);
+            if (x0 > 0.05) d = min(d, rabo(x0, y, z), 0.07);
             // Cabeça, bochechas e orelhas
             let c = ovo(x, y, z, 0, 1.03, 0.05, 0.4, 0.335, 0.33);
             c = min(c, ovo(x, y, z, 0.2, 0.93, 0.13, 0.215, 0.18, 0.2), 0.1);
@@ -132,7 +146,7 @@ export function criarPecas(material) {
         };
         const P = 0.021;
         const [x0, y0, z0] = [-0.62, -0.05, -0.48];
-        const [nx, ny, nz] = [60, 77, 48];
+        const [nx, ny, nz] = [66, 77, 48];
         const campo = new Float32Array(nx * ny * nz);
         const id = (i, j, k) => i + nx * (j + ny * k);
         for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) campo[id(i, j, k)] = forma(x0 + i * P, y0 + j * P, z0 + k * P);
@@ -175,7 +189,8 @@ export function criarPecas(material) {
                 }
         const nor = new Float32Array(pos.length);
         const cores = new Float32Array(pos.length);
-        const [base, rosa] = [new T.Color(creme), new T.Color('#efb6a0')];
+        // As cores dos vértices multiplicam a da peça, que assim pode mudar inteira.
+        const [base, rosa] = [new T.Color(1, 1, 1), new T.Color(0.97, 0.6, 0.55)];
         const c = new T.Color();
         for (let i = 0; i < pos.length; i += 3) {
             const [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]];
@@ -191,7 +206,7 @@ export function criarPecas(material) {
         geo.setAttribute('normal', new T.BufferAttribute(nor, 3));
         geo.setAttribute('color', new T.BufferAttribute(cores, 3));
         geo.setIndex(idx);
-        por(g, geo, '#ffffff', undefined, { vertexColors: true });
+        por(g, geo, creme, undefined, { vertexColors: true });
         // Rosto: traços que encostam na superfície
         const frente = (x, y) => {
             let z = 0.7;
@@ -217,7 +232,8 @@ export function criarPecas(material) {
         const c3 = por(g, extrudar(coracao(0.13), 0.05, 0.016), '#eaa48e', undefined, {});
         c3.position.set(0, 0.6, peito.z - 0.018);
         c3.rotation.x = -0.25;
-        return { grupo: g, altura: 1.5 };
+        const tracos = (c) => new T.Color(c.r + c.g + c.b < 0.25 ? '#f3e2cd' : '#3b332c');
+        return { grupo: g, altura: 1.5, tintas: [tinta(creme, { vertexColors: true }), tinta('#3b332c', { liso: true }, tracos)] };
     }
 
     function casinha() {
@@ -261,7 +277,7 @@ export function criarPecas(material) {
         por(g, caixa(0.17, 0.42, 0.17, 0.012), cor, [0.29, 0.82, -0.08]);
         por(g, caixa(0.23, 0.075, 0.23, 0.016), escuro, [0.29, 1.22, -0.08]);
         por(g, caixa(L + 0.09, 0.075, F + 0.09, 0.02), escuro);
-        return { grupo: g, altura: 1.3 };
+        return { grupo: g, altura: 1.3, tintas: [tinta(cor), tinta(escuro, undefined, mais('#1d2620', 0.12))] };
     }
 
     function arvore() {
@@ -303,7 +319,7 @@ export function criarPecas(material) {
         const estrela = [];
         for (let i = 0; i < 10; i++) for (const s of [1, -1]) estrela.push(s > 0 ? [[0, 1.5, 0.07], ponta(i), ponta(i + 1)] : [[0, 1.5, -0.07], ponta(i + 1), ponta(i)]);
         por(g, facetas(estrela), '#7f9a63');
-        return { grupo: g, altura: 1.72 };
+        return { grupo: g, altura: 1.72, tintas: [tinta(cor)] };
     }
 
     function presente() {
@@ -347,7 +363,7 @@ export function criarPecas(material) {
         }
         const no = por(g, new T.SphereGeometry(0.1, 28, 20), fita, [0, Y + 0.07, 0.02]);
         no.scale.set(0.85, 0.8, 1.25);
-        return { grupo: g, altura: 1.2 };
+        return { grupo: g, altura: 1.2, tintas: [tinta(rosa), tinta(fita, undefined, (c) => c.lerp(new T.Color(c.r + c.g + c.b > 2 ? '#d9b9a6' : '#ffffff'), 0.3))] };
     }
     return [portaCanetas(), gatinho(), casinha(), arvore(), presente()];
 }
