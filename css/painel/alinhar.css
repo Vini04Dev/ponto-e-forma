@@ -5,7 +5,7 @@
 :is(.abrir-busca, .lateral nav a) { position: relative; display: flex; justify-content: flex-start; padding-inline: 1.2rem 3rem; text-align: left; }
 :is(.abrir-busca kbd, .lateral nav b) { position: absolute; right: .55rem; top: 50%; translate: 0 -50%; }
 .lateral nav b { display: grid; place-items: center; min-height: 1.8rem; padding: 0 .5rem; line-height: 1; }
-.situacao { padding-inline: 1.2rem; justify-items: start; }
+.situacao { justify-items: center; text-align: center; }
 .situacao .botao { width: 100%; }
 :is(.ferramentas input, .ferramentas select, .modos, .faltas button, .usar) { min-height: 3.1rem; }
 .modos button { min-height: 2.6rem; }
