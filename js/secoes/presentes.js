@@ -1,32 +1,51 @@
-// Quem vai ganhar o presente escolhe as peças: as fotos se abrem em leque.
-import { $, $$, html, precoDe, simples } from '../util.js';
+// As cinco peças da publicação fixada: a rolagem desfaz uma e imprime a próxima, de baixo para cima.
+import { $, $$, whats } from '../util.js';
 import { pronto } from '../loja.js';
 
-const GOSTOS = [
-    ['quem lê', (p) => /leitura|marcador|livro/.test(p.busca)],
-    ['quem joga', (p) => /controle|ps5|xbox|videogame/.test(p.busca)],
-    ['quem cozinha', (p) => p.categoria === 'Cozinha'],
-    ['quem é criança', (p) => /criancas|colorir/.test(p.busca)],
-    ['quem ama Natal', (p) => p.categoria === 'Natal'],
-    ['alguém pelo nome', (p) => p.personaliza],
-];
-const LIMITE = 5;
+const secao = $('#presentes');
+const palco = $('.preso', secao);
+const tela = $('canvas', secao);
+const falas = $$('.falas li', secao);
+const nomes = $$('.nomes button', secao);
+const pedir = $('#pedir-parecida');
+const ultimo = falas.length - 1;
+const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+let atual = -1;
+let numero = '';
 
-pronto.then(({ produtos }) => {
-    const todas = produtos.map((p) => ({ ...p, busca: simples(`${p.nome} ${p.categoria}`) }));
-    const gostos = GOSTOS.map(([nome, teste]) => ({ nome, pecas: todas.filter(teste) })).filter((g) => g.pecas.length);
-    if (!gostos.length) return $('#presentes').remove();
-
-    function abrir(n) {
-        const { pecas } = gostos[n];
-        // Uma foto de cada peça e depois as seguintes, até encher o leque.
-        const fotos = [0, 1, 2, 3].flatMap((i) => pecas.filter((p) => p.vistas[i]).map((p) => [p, p.vistas[i]])).slice(0, LIMITE);
-        const meio = (fotos.length - 1) / 2;
-        $('#leque').innerHTML = html`${fotos.map(([p, v], i) => html`<a href="#peca/${p.id}" tabindex="-1" aria-hidden="true" style="--i:${i - meio};--d:${Math.abs(i - meio)};--o:${i}"><img src="${v}" width="480" height="480" alt=""></a>`)}`;
-        $('#sugestoes').innerHTML = html`${pecas.map((p) => html`<li><a href="#peca/${p.id}">${p.nome}</a> <span>${precoDe(p)}</span></li>`)}`;
-        for (const [i, b] of $$('#quem button').entries()) b.setAttribute('aria-pressed', i === n);
-    }
-    $('#quem').innerHTML = html`${gostos.map((g, i) => html`<button type="button" data-n="${i}">${g.nome}</button>`)}`;
-    $('#quem').addEventListener('click', (e) => e.target.dataset.n && abrir(Number(e.target.dataset.n)));
-    abrir(0);
+function mostrar(n) {
+    if (n === atual) return;
+    atual = n;
+    for (const [i, f] of falas.entries()) f.classList.toggle('visivel', i === n);
+    for (const [i, b] of nomes.entries()) b.setAttribute('aria-pressed', i === n);
+    // Na fileira estreita do celular, o nome da vez fica à vista.
+    const b = nomes[n];
+    b.parentElement.scrollTo({ left: b.offsetLeft - (b.parentElement.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+    pedir.href = numero ? whats(numero, `Oi! Vi no site ${falas[n].dataset.artigo} em 3D e queria fazer um pedido parecido.`) : '#como';
+}
+mostrar(0);
+pronto.then(({ loja }) => {
+    numero = loja.whatsapp;
+    [pedir.target, pedir.rel] = ['_blank', 'noopener'];
+    const n = atual;
+    atual = -1;
+    mostrar(n);
 });
+const percurso = () => secao.offsetHeight - palco.offsetHeight - parseFloat(getComputedStyle(secao).paddingBottom);
+/** Quanto da seção já passou, em peças: 0 é a primeira, 4 é a última. */
+const onde = () => Math.max(0, Math.min(1, -secao.getBoundingClientRect().top / percurso())) * ultimo;
+for (const [i, b] of nomes.entries())
+    b.addEventListener('click', () => scrollTo({ top: secao.getBoundingClientRect().top + scrollY + (percurso() * i) / ultimo, behavior: calmo.matches ? 'instant' : 'smooth' }));
+
+// A cena só é baixada quando a pessoa está chegando perto.
+new IntersectionObserver(
+    ([e], olho) => {
+        if (!e.isIntersecting) return;
+        olho.disconnect();
+        import('../cena3d.js').then(({ ligarCena }) => ligarCena({ tela, palco, onde, mostrar, calmo })).catch((erro) => {
+            console.warn('A cena 3D não abriu.', erro);
+            secao.classList.add('sem');
+        });
+    },
+    { rootMargin: '150% 0px' },
+).observe(secao);
