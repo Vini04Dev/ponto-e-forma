@@ -66,7 +66,9 @@ const nomeProprio = (t) => t.trim().replace(/[.,;!].*$/, '').slice(0, 60);
 export function lerPedido(texto, produtos, hoje = new Date()) {
     const r = { cliente: '', telefone: '', pedido: '', peca: '', valor: null, prazo: '', semPreco: [] };
     // Mensagem copiada do WhatsApp Web traz "[10:32, 30/12/2026] Maria: " na frente.
-    let linhas = texto.split(/\n+/).map((l) =>
+    // Colada de alguns lugares ela chega numa linha só: cada item e cada campo volta para a sua.
+    const separado = texto.replace(/[ \t]+(?=\d{1,3}x \p{L})/gu, '\n').replace(/[ \t]+(?=(?:Meu nome|Preciso para|Nome no chaveiro|Letra|Cor do nome|Contorno|Ideia|Altura|Cor): |Pode me passar os valores|Quanto fica\?)/g, '\n');
+    let linhas = separado.split(/\n+/).map((l) =>
         l.trim().replace(CARIMBO, (_, quem) => {
             if (TELEFONE.test(quem)) r.telefone ||= quem;
             else r.cliente ||= quem.trim();

@@ -60,3 +60,10 @@ test('nome do chaveiro não vira cliente, e data impossível fica vazia', () => 
     assert.equal(lerPedido('preciso para 31/02', PECAS, HOJE).prazo, '');
     assert.equal(lerPedido('quero um para 05/01', PECAS, HOJE).prazo, '2027-01-05');
 });
+test('mensagem do site colada numa linha só', () => {
+    const r = lerPedido('Oi! Fiz esta lista no site da Ponto & Forma: 2x Kit de marcadores, R$ 12,50 1x Kit de marcadores Harry Potter na cor Preto, R$ 20,00 Meu nome: Ana Souza Preciso para: 20/01/2027 Pode me passar os valores?', PECAS, HOJE);
+    assert.deepEqual([r.pedido, r.cliente, r.prazo, r.valor], ['2x Kit de marcadores\n1x Kit de marcadores Harry Potter na cor Preto', 'Ana Souza', '2027-01-20', 4500]);
+    const c = lerPedido('Oi! Montei um chaveiro no site: Nome no chaveiro: Ana Letra: cursiva Cor do nome: verde Quanto fica?', PECAS, HOJE);
+    assert.deepEqual([c.peca, c.cliente], ['chaveiro', '']);
+    assert.match(c.pedido, /Nome no chaveiro: Ana\nLetra: cursiva\nCor do nome: verde$/);
+});
