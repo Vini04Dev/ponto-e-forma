@@ -5,12 +5,18 @@ import { abrirImagem, ajustarFoto } from '../foto.js';
 import { lerLegenda } from '../legenda.js';
 import { achar, copia, estado, redesenhar, salvar } from './estado.js';
 import { mostrarFotos, perguntar } from './comum.js';
+import { criarCategoria, OUTRA } from './categorias.js';
 
 let editando; // cópia da peça aberta
+let aoGuardar; // quem abriu o editor e quer a peça de volta
 const editor = $('#editor');
 export const pecaNova = () => ({ id: '', nome: '', categoria: '', preco: null, aPartir: false, descricao: '', medidas: '', material: '', aviso: '', cores: [], personaliza: '', fotos: [], novo: true, visivel: true });
 
-export function abrirEditor(peca) {
+/** `depois` recebe a peça guardada, quando outra tela pediu o cadastro. */
+export function abrirEditor(peca, depois) {
+    aoGuardar = depois;
+    // Aberto por cima de uma encomenda, o editor não leva a outra tela: ela se perderia.
+    const solto = !$('dialog[open]:not(#editor)');
     editando = { ...pecaNova(), ...copia(peca) };
     const p = editando;
     const nova = !p.id;
@@ -24,10 +30,10 @@ export function abrirEditor(peca) {
             </details>
             <label class="campo">Nome<input name="nome" value="${p.nome}" maxlength="70" required autocomplete="off"></label>
             <div class="dois">
-                <label class="campo">Categoria<select name="categoria"><option value="" ${!p.categoria && 'selected'}>Escolha</option>${estado.dados.categorias.map((c) => html`<option ${c === p.categoria && 'selected'}>${c}</option>`)}</select></label>
+                <label class="campo">Categoria<select name="categoria"><option value="" ${!p.categoria && 'selected'}>Escolha</option>${estado.dados.categorias.map((c) => html`<option ${c === p.categoria && 'selected'}>${c}</option>`)}<option value="${OUTRA}">+ Outra categoria</option></select></label>
                 <label class="campo">Preço<input name="preco" inputmode="decimal" value="${p.preco ? (p.preco / 100).toFixed(2).replace('.', ',') : ''}" placeholder="Vazio: sob consulta" autocomplete="off"></label>
             </div>
-            <label class="chave"><input type="checkbox" name="aPartir" ${p.aPartir && 'checked'}><span>O preço é a partir desse valor</span></label>
+            <div class="linha"><label class="chave"><input type="checkbox" name="aPartir" ${p.aPartir && 'checked'}><span>O preço é a partir desse valor</span></label>${solto && html`<button class="link" type="button" data-ir="precos">Calcular o preço</button>`}</div>
             <label class="campo">Descrição<textarea name="descricao" rows="3" maxlength="400">${p.descricao}</textarea></label>
             <div class="dois">
                 <label class="campo">Medidas<input name="medidas" value="${p.medidas}" maxlength="120" placeholder="12 cm de altura"></label>
@@ -37,7 +43,7 @@ export function abrirEditor(peca) {
             <label class="campo">Atenção<input name="aviso" value="${p.aviso}" maxlength="160" placeholder="Use apenas vela de LED"></label>
             <label class="campo">O que o cliente pode personalizar<input name="personaliza" value="${p.personaliza}" maxlength="40" placeholder="Nome no chaveiro"><small>Vazio se a peça não é personalizada.</small></label>
             <div class="chaves"><label class="chave"><input type="checkbox" name="visivel" ${p.visivel && 'checked'}><span>Mostrar no site</span></label><label class="chave"><input type="checkbox" name="novo" ${p.novo && 'checked'}><span>Marcar como novidade</span></label></div>
-            ${!nova && html`<div class="extras"><button class="link" type="button" id="divulgar">Divulgar no Instagram</button><button class="link" type="button" id="duplicar">Duplicar</button><button class="link vermelho" type="button" id="excluir">Excluir</button></div>`}
+            ${!nova && html`<div class="extras">${solto && html`<button class="link" type="button" data-ir="encomendas/nova">Anotar encomenda</button><button class="link" type="button" data-ir="divulgar">Divulgar no Instagram</button>${p.visivel && html`<button class="link" type="button" data-ir="loja">Ver na loja</button>`}`}<button class="link" type="button" id="duplicar">Duplicar</button><button class="link vermelho" type="button" id="excluir">Excluir</button></div>`}
         </div>
         <footer><button class="botao">Guardar peça</button></footer>
     </form>`;
@@ -173,10 +179,10 @@ editor.addEventListener('click', async (e) => {
         $('.colar', editor).open = false;
         avisar(n ? `${plural(n, 'campo preenchido', 'campos preenchidos')}. Confira antes de guardar.` : 'Não achei nada para preencher.', !n);
     }
-    if (b.id === 'divulgar' && (await fecharEditor())) location.hash = `divulgar/${editando.id}`;
+    if (b.dataset.ir) irPara(b.dataset.ir);
     if (b.id === 'duplicar') {
         const p = lerFormulario();
-        abrirEditor({ ...p, id: '', nome: `${p.nome} (cópia)`.slice(0, 70) });
+        abrirEditor({ ...p, id: '', nome: `${p.nome} (cópia)`.slice(0, 70) }, aoGuardar);
         editor.inicial = '';
     }
     if (b.id === 'excluir' && (await perguntar(`Excluir ${editando.nome}?`, 'Ela sai do catálogo na próxima publicação. Para só esconder, desligue Mostrar no site.', 'Excluir', true))) {
@@ -187,8 +193,8 @@ editor.addEventListener('click', async (e) => {
     }
 });
 
-editor.addEventListener('submit', async (e) => {
-    e.preventDefault();
+/** A peça como está no formulário, ou nada se faltar algo, já avisando o quê. */
+function conferir() {
     const p = lerFormulario();
     const erro = !p.nome
         ? ['nome', 'Dê um nome para a peça.']
@@ -197,14 +203,51 @@ editor.addEventListener('submit', async (e) => {
           : !p.categoria
             ? ['categoria', 'Escolha uma categoria.']
             : null;
-    if (erro) {
-        avisar(erro[1], true);
-        return $('#peca').elements[erro[0]].focus();
-    }
+    if (!erro) return p;
+    avisar(erro[1], true);
+    $('#peca').elements[erro[0]].focus();
+}
+async function guardar(p) {
     if (p.id) estado.dados.produtos[estado.dados.produtos.findIndex((x) => x.id === p.id)] = p;
-    else estado.dados.produtos.unshift({ ...p, id: criarId(p.nome) });
+    else estado.dados.produtos.unshift((p = { ...p, id: criarId(p.nome) }));
     editor.close();
     await salvar();
     redesenhar();
-    avisar(`${p.nome} guardada. Falta publicar.`);
+    return p;
+}
+
+/** Leva a peça aberta para outra tela, guardando antes o que mudou. */
+async function irPara(tela) {
+    let p = editando;
+    if (!p.id || retrato() !== editor.inicial) {
+        p = conferir();
+        if (!p || !(await perguntar('Guardar a peça antes?', 'O que você preencheu fica guardado e você segue para a outra tela.', 'Guardar e seguir'))) return;
+        p = await guardar(p);
+    } else editor.close();
+    if (tela === 'loja') location.href = `index.html#peca/${p.id}`;
+    else location.hash = `${tela}/${p.id}`;
+}
+
+editor.addEventListener('change', async (e) => {
+    const lista = e.target;
+    if (lista.name !== 'categoria') return;
+    if (lista.value !== OUTRA) return void (editando.categoria = lista.value);
+    lista.value = editando.categoria;
+    const nome = await criarCategoria();
+    if (nome) {
+        lista.options[lista.options.length - 1].before(new Option(nome));
+        lista.value = editando.categoria = nome;
+        redesenhar();
+    }
+    lista.focus();
+});
+
+editor.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pronta = conferir();
+    if (!pronta) return;
+    const depois = aoGuardar;
+    const p = await guardar(pronta);
+    avisar(`${p.nome} guardada. Falta publicar.`, false, ['Publicar', '#publicar']);
+    depois?.(p);
 });

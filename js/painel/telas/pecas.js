@@ -2,7 +2,8 @@
 import { $, $$, avisar, guardado, html, plural, precoDe, simples } from '../../util.js';
 import { guardarFoto } from '../../dados.js';
 import { abrirImagem, prepararFoto } from '../../foto.js';
-import { achar, estado, salvar } from '../estado.js';
+import { achar, estado, redesenhar, salvar, soATela } from '../estado.js';
+import { criarCategoria, OUTRA } from '../categorias.js';
 import { mostrarFotos, perguntar } from '../comum.js';
 import { abrirEditor, criarId, pecaNova } from '../editor.js';
 
@@ -18,8 +19,11 @@ let categoria = '';
 let modo = guardado.ler('painel-modo', 'lista');
 const marcadas = new Set();
 
+/** `pedida` vem do endereço: uma falta, "categoria/Natal", "ficha/id-da-peca" ou "nova". */
 export function abrir(raiz, pedida) {
-    if (pedida !== undefined) falta = FALTAS[pedida] ? pedida : '';
+    const [acao, alvo] = [pedida?.split('/')[0], pedida?.split('/').slice(1).join('/')];
+    const ficha = acao === 'nova' || acao === 'ficha';
+    if (pedida !== undefined && !ficha) [busca, falta, categoria] = ['', FALTAS[acao] ? acao : '', acao === 'categoria' ? alvo : ''];
     for (const id of marcadas) if (!achar(id)) marcadas.delete(id);
     const { categorias } = estado.dados;
     if (!categorias.includes(categoria)) categoria = '';
@@ -43,7 +47,7 @@ export function abrir(raiz, pedida) {
         const el = $('.lote', raiz);
         el.hidden = !marcadas.size;
         if (!marcadas.size) return;
-        el.innerHTML = html`<b>${plural(marcadas.size, 'peça', 'peças')}</b><button type="button" data-lote="mostrar">Mostrar</button><button type="button" data-lote="esconder">Esconder</button><label><span class="escondido">Mudar categoria</span><select data-lote="categoria"><option value="">Categoria</option>${categorias.map((c) => html`<option>${c}</option>`)}</select></label><button type="button" data-lote="excluir">Excluir</button><button type="button" data-lote="soltar">Desmarcar</button>`;
+        el.innerHTML = html`<b>${plural(marcadas.size, 'peça', 'peças')}</b><button type="button" data-lote="mostrar">Mostrar</button><button type="button" data-lote="esconder">Esconder</button><label><span class="escondido">Mudar categoria</span><select data-lote="categoria"><option value="">Categoria</option>${categorias.map((c) => html`<option>${c}</option>`)}<option value="${OUTRA}">+ Outra categoria</option></select></label><button type="button" data-lote="excluir">Excluir</button><button type="button" data-lote="soltar">Desmarcar</button>`;
     }
     function desenhar() {
         const { produtos } = estado.dados;
@@ -162,13 +166,23 @@ export function abrir(raiz, pedida) {
             marcadas[e.target.checked ? 'add' : 'delete'](marca);
             lote();
         }
-        if (acao && e.target.value) mudarLote(acao, e.target.value);
+        if (acao && e.target.value) {
+            const outra = e.target.value === OUTRA;
+            const nome = outra ? await criarCategoria() : e.target.value;
+            if (!nome) return void (e.target.value = '');
+            await mudarLote(acao, nome);
+            if (outra) redesenhar();
+        }
         if (visivel) {
             achar(visivel).visivel = e.target.checked;
             e.target.closest('li').classList.toggle('fora', !e.target.checked);
             await salvar();
         }
     });
+    if (ficha) {
+        soATela('pecas');
+        if (acao === 'nova' || achar(alvo)) abrirEditor(achar(alvo));
+    }
     return desenhar();
 }
 /** Troca a raiz por uma limpa, sem os ouvintes da anterior. */
