@@ -41,3 +41,22 @@ test('prazos em palavras', () => {
     assert.equal(dizerPrazo('', hoje), '');
 });
 test('recado usa o primeiro nome', () => assert.match(recado({ cliente: 'Maria Souza', etapa: 2, pedido: '' }), /^Oi, Maria! .*pronta/));
+
+const HOJE = new Date(2026, 11, 31, 10);
+test('mensagem do site preenche nome, prazo, telefone e valor', () => {
+    const r = lerPedido('[10:32, 30/12/2026] +55 35 90000-0000: Oi! Fiz esta lista no site da Ponto & Forma:\n\n2x Kit de marcadores, R$ 12,50\n\nMeu nome: Ana Souza\nPreciso para: 20/01/2027\n\nPode me passar os valores?', PECAS, HOJE);
+    assert.deepEqual([r.cliente, r.telefone, r.prazo, r.valor, r.pedido], ['Ana Souza', '35900000000', '2027-01-20', 2500, '2x Kit de marcadores']);
+});
+test('mensagem escrita à mão', () => {
+    const r = lerPedido('Boa tarde! Aqui é a Bia, queria dois chaveiros para dia 15', PECAS, HOJE);
+    assert.deepEqual([r.cliente, r.peca, r.prazo, r.valor, r.semPreco], ['Bia', 'chaveiro', '2027-01-15', null, ['Chaveiro com nome']]);
+});
+test('nome salvo no WhatsApp e valor pela quantidade', () => {
+    const r = lerPedido('[09:01, 31/12/2026] Caio: oi, quero 3 kits do Harry Potter para sexta', PECAS, HOJE);
+    assert.deepEqual([r.cliente, r.peca, r.valor, r.prazo], ['Caio', 'kit-hp', 6000, '2027-01-01']);
+});
+test('nome do chaveiro não vira cliente, e data impossível fica vazia', () => {
+    assert.equal(lerPedido('Oi! Montei um chaveiro no site:\n\nNome: Ana', PECAS, HOJE).cliente, '');
+    assert.equal(lerPedido('preciso para 31/02', PECAS, HOJE).prazo, '');
+    assert.equal(lerPedido('quero um para 05/01', PECAS, HOJE).prazo, '2027-01-05');
+});

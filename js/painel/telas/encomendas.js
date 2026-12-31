@@ -24,7 +24,7 @@ export async function abrir(raiz) {
 
     raiz.innerHTML = html`
         <div class="cabeca"><h1>Encomendas</h1><p class="acoes"><button class="botao" type="button" id="anotar">Nova encomenda</button></p></div>
-        <p class="nota">${aberto > 0 && html`<strong>${real(aberto)} em aberto.</strong> `}Os dados dos clientes ficam só neste aparelho e nunca vão para o site.</p>
+        <p class="nota">${aberto > 0 && html`<strong>${real(aberto)} em aberto.</strong> `}Os dados dos clientes ficam só neste aparelho.</p>
         <div class="etapas-abas" role="group" aria-label="Etapa">${ETAPAS.map((n, i) => html`<button type="button" data-ver="${i}" aria-pressed="${i === etapaVista}">${n} <b>${de(i).length}</b></button>`)}</div>
         <div class="quadro-etapas" data-vista="${etapaVista}">${ETAPAS.map(
             (n, i) => html`<section data-etapa="${i}" aria-label="${n}"><h2>${n} <small>${de(i).length}</small></h2><ul>${de(i).map((e) => {
@@ -44,7 +44,7 @@ export async function abrir(raiz) {
         ficha.innerHTML = html`<form class="folha" novalidate>
             <button class="fechar" type="button" data-fechar aria-label="Fechar sem guardar"></button>
             <h2 id="titulo-encomenda">${nova ? 'Nova encomenda' : 'Encomenda'}</h2>
-            ${nova && html`<div class="colar"><label for="mensagem">Cole a mensagem do WhatsApp</label><textarea id="mensagem" rows="3" placeholder="A lista que o cliente manda pelo site é entendida sozinha"></textarea></div>`}
+            ${nova && html`<div class="colar"><label for="mensagem">Cole a mensagem do cliente</label><textarea id="mensagem" rows="4" placeholder="Os campos abaixo se preenchem sozinhos"></textarea><p id="lido" role="status"><button class="link" type="button" id="exemplo">Testar com um exemplo</button></p></div>`}
             <div class="dois"><label class="campo">Cliente<input name="cliente" value="${e.cliente}" maxlength="60" autocomplete="off"></label><label class="campo">WhatsApp<input name="telefone" inputmode="tel" value="${e.telefone}" maxlength="20" autocomplete="off"></label></div>
             <label class="campo">Pedido<textarea name="pedido" rows="3" maxlength="600" required>${e.pedido}</textarea></label>
             <div class="dois"><label class="campo">Valor total<input name="valor" inputmode="decimal" value="${e.valor ? (e.valor / 100).toFixed(2).replace('.', ',') : ''}" autocomplete="off"></label><label class="campo">Prazo<input name="prazo" type="date" value="${e.prazo}"></label></div>
@@ -56,9 +56,30 @@ export async function abrir(raiz) {
         $('#mensagem', ficha)?.addEventListener('input', (ev) => {
             if (!ev.target.value.trim()) return;
             const r = lerPedido(ev.target.value, estado.dados.produtos);
-            f.elements.pedido.value = r.pedido;
-            if (r.valor) f.elements.valor.value = (r.valor / 100).toFixed(2).replace('.', ',');
+            const campos = { cliente: r.cliente, telefone: r.telefone.replace(/^(\d\d)(\d{4,5})(\d{4})$/, '($1) $2-$3'), pedido: r.pedido, valor: r.valor ? (r.valor / 100).toFixed(2).replace('.', ',') : '', prazo: r.prazo };
+            const nomes = { cliente: 'nome', telefone: 'WhatsApp', valor: 'valor', prazo: 'prazo' };
+            for (const [k, v] of Object.entries(campos)) {
+                const el = f.elements[k];
+                // O que a pessoa digitou à mão fica como está.
+                if (el.dataset.mao) continue;
+                el.value = v;
+                el.classList.toggle('lido', Boolean(v));
+            }
             peca = r.peca;
+            const falta = Object.keys(nomes).filter((k) => !f.elements[k].value).map((k) => nomes[k]);
+            $('#lido', ficha).textContent = [falta.length ? `Preenchido. A mensagem não diz: ${falta.join(', ')}.` : 'Tudo preenchido. É só conferir.', r.semPreco.length > 0 && `Sem preço no catálogo: ${r.semPreco.join(', ')}.`].filter(Boolean).join(' ');
+        });
+        f.addEventListener('input', (ev) => {
+            if (ev.target.id === 'mensagem') return;
+            ev.target.dataset.mao = 1;
+            ev.target.classList.remove('lido');
+        });
+        $('#exemplo', ficha)?.addEventListener('click', () => {
+            const p = estado.dados.produtos.find((x) => x.preco) ?? estado.dados.produtos[0];
+            const dia = new Date(Date.now() + 10 * 864e5).toLocaleDateString('pt-BR');
+            const m = $('#mensagem', ficha);
+            m.value = `Oi! Fiz esta lista no site da Ponto & Forma:\n\n2x ${p.nome}\n\nMeu nome: Maria Exemplo\nPreciso para: ${dia}\n\nPode me passar os valores?\nMeu número é (35) 90000-0000`;
+            m.dispatchEvent(new Event('input', { bubbles: true }));
         });
         $('#apagar', ficha)?.addEventListener('click', async () => {
             if (!(await perguntar('Excluir esta encomenda?', 'Ela só existe neste aparelho. Não dá para desfazer.', 'Excluir', true))) return;
