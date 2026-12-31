@@ -1,18 +1,38 @@
 // Início: o que falta fazer no ateliê, em ordem.
-import { html, plural } from '../../util.js';
+import { html, plural, real } from '../../util.js';
 import { lerCaderno } from '../../dados.js';
-import { diasAte, dizerPrazo } from '../../encomendas.js';
+import { diasAte, dizerPrazo, ETAPAS } from '../../encomendas.js';
 import { achar, estado, mudancas } from '../estado.js';
 import { abrirEditor, pegar } from '../editor.js';
+import { mostrarFotos } from '../comum.js';
 
 const CAMPOS = [(p) => p.fotos.length > 0, (p) => p.fotos.length > 1, (p) => p.preco, (p) => p.descricao, (p) => p.medidas, (p) => p.material];
 /** De 0 a 1, quanto da ficha da peça está preenchido. */
 const completa = (p) => CAMPOS.filter((c) => c(p)).length / CAMPOS.length;
 
+/** O cartão de uma entrega: data, quem pediu, o quê e em que pé está. */
+function entrega(e) {
+    const [a, m, d] = (e.prazo || '').split('-').map(Number);
+    const data = e.prazo && new Date(a, m - 1, d);
+    const falta = data && diasAte(e.prazo);
+    const p = achar(e.peca);
+    const linhas = e.pedido.split('\n').filter(Boolean);
+    const itens = linhas.length > 2 ? [linhas[0], `e mais ${linhas.length - 1} itens`] : linhas;
+    return html`<li><a class="${!data ? 'sem-data' : falta < 0 ? 'passou' : falta <= 2 ? 'perto' : ''}" href="#encomendas/${e.id}">
+        <span class="folhinha">${data ? html`${data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}<b>${d}</b>${data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}` : 'Marcar prazo'}</span>
+        <span class="entrega">
+            <div><span><strong>${e.cliente || 'Sem nome'}</strong>${itens.map((i) => html`<small>${i}</small>`)}</span>${p && html`<img data-ref="${p.fotos[0]}" width="60" height="60" alt="">`}</div>
+            <span><span class="andamento" aria-hidden="true">${[0, 1, 2].map((i) => html`<i class="${i <= e.etapa && 'feito'}"></i>`)}</span><p><span>${ETAPAS[e.etapa]}${e.valor > 0 && html`<span class="valor">, ${real(e.valor)}</span>`}</span><em class="${falta < 0 && 'atrasada'}">${data ? dizerPrazo(e.prazo) : 'sem prazo'}</em></p></span>
+        </span>
+    </a></li>`;
+}
+
 export async function abrir(raiz) {
     const { produtos } = estado.dados;
     const abertas = (await lerCaderno('encomendas', [])).filter((e) => e.etapa < 3);
     const perto = abertas.filter((e) => e.prazo).sort((a, b) => a.prazo.localeCompare(b.prazo));
+    // Quem ainda não tem data vem depois, para não ficar esquecida.
+    const fila = [...perto, ...abertas.filter((e) => !e.prazo)];
     const urgentes = perto.filter((e) => diasAte(e.prazo) <= 2).length;
     const conta = (f) => produtos.filter(f).length;
     const tarefas = [
@@ -39,11 +59,12 @@ export async function abrir(raiz) {
             </section>
         </div>
         <section aria-labelledby="titulo-entregas"><div class="cabeca"><h2 id="titulo-entregas">Próximas entregas</h2><a class="link" href="#encomendas">Ver encomendas</a></div>
-            ${perto.length ? html`<ul class="entregas">${perto.slice(0, 4).map((e) => html`<li><strong>${e.cliente || 'Sem nome'}</strong><span>${e.pedido.split('\n')[0]}</span><em class="${diasAte(e.prazo) < 0 && 'atrasada'}">${dizerPrazo(e.prazo)}</em></li>`)}</ul>` : html`<p class="nota">${abertas.length ? `${plural(abertas.length, 'encomenda aberta', 'encomendas abertas')}, nenhuma com prazo marcado.` : 'Nenhuma encomenda anotada. Cole a mensagem do WhatsApp em Encomendas e ela aparece aqui.'}</p>`}
+            ${fila.length ? html`<ul class="entregas">${fila.slice(0, 6).map(entrega)}</ul>` : html`<div class="sem-entregas"><p><strong>Nenhuma entrega marcada</strong>Cole a mensagem do cliente e a encomenda aparece aqui, com a data.</p><a class="botao" href="#encomendas/nova">Nova encomenda</a></div>`}
         </section>`;
     raiz.addEventListener('click', (e) => {
         const b = e.target.closest('button');
         if (b?.dataset.nova) pegar(b.dataset.nova, 'nova');
         if (b?.dataset.peca) abrirEditor(achar(b.dataset.peca));
     });
+    return mostrarFotos(raiz);
 }
