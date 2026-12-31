@@ -1,0 +1,27 @@
+/* Abertura: a logo de um lado, o que o ateliê faz do outro */
+.topo { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); min-height: min(100svh, 62rem); margin-top: -4.4rem; padding-block: 6rem 4rem; background: radial-gradient(48rem 40rem at calc(max(1.25rem, (100vw - 80rem) / 2) + 19rem) 52%, #fbd9c8, transparent 72%); }
+.selo { justify-self: end; width: min(100%, 33rem, 100svh - 12rem); aspect-ratio: 1; }
+.dito { display: grid; gap: 1.7rem; }
+.dito h1 span { display: block; }
+.dito h1 { font-size: clamp(2.7rem, 5.1vw, 4.6rem); line-height: 1; letter-spacing: -.055em; color: var(--mata); }
+.resumo { max-width: 36ch; font-size: clamp(1.08rem, 1.4vw, 1.25rem); color: var(--suave); }
+.dito .botao { min-height: 3.5rem; padding-inline: 1.9rem; }
+
+/* A logo mora na barra e sai dela para ocupar a abertura */
+#vaga { flex: none; width: 2.6rem; height: 2.6rem; }
+#logo { position: absolute; top: 0; left: 0; width: 2.6rem; max-width: none; transform-origin: 0 0; visibility: hidden; pointer-events: none; }
+.solta #logo { visibility: visible; }
+#logo :is(.dizer, .dentro) { opacity: var(--miudo, 1); }
+.barra .marca span { opacity: var(--nome, 1); }
+@media (min-width: 821px) and (max-height: 640px) { .topo { padding-block: 5rem 1.5rem; } .selo { width: min(100%, 100svh - 7rem); } .dito { gap: 1rem; } .dito h1 { font-size: 2.7rem; } }
+@media (max-width: 820px) {
+    .topo { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 1.6rem; min-height: 100svh; padding-block: 5.6rem 2rem; background: radial-gradient(28rem 26rem at 50% 34%, #fbd3c0, transparent 76%); }
+    .selo { justify-self: center; align-self: center; width: min(86vw, 25rem, 100svh - 26.5rem); }
+    .dito { justify-items: center; gap: .9rem; text-align: center; }
+    .dito h1 { max-width: none; font-size: min(10.4vw, 3.4rem); line-height: 1; }
+    .resumo { font-size: 1.04rem; line-height: 1.45; text-wrap: balance; }
+    .dito .acoes { width: 100%; max-width: 27rem; margin-top: .4rem; gap: .6rem; }
+    .dito .botao { flex: 1 1 9rem; padding-inline: .5rem; font-size: 1rem; white-space: nowrap; }
+    .barra .marca span { display: none; }
+}
+@media (max-width: 820px) and (max-height: 700px) { .topo { padding-block: 5rem 1.2rem; gap: 1rem; } .selo { width: min(80vw, 100svh - 23.5rem); } .dito { gap: .6rem; } .dito .botao { min-height: 3.1rem; } .dito h1 { font-size: min(9vw, 2.6rem); } }

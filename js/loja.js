@@ -1,6 +1,5 @@
 import { $, $$, avisar, guardado, html, linkSeguro, plural, precoDe, prepararDialogo, simples, whats } from './util.js';
 import { comEnderecos, lerPublicado, lerRascunho } from './dados.js';
-import { FILAMENTOS, ligarImpressora } from './impressora.js';
 import { CORES, desenharChaveiro, LETRAS } from './chaveiro.js';
 
 let loja = { whatsapp: '5519993838416' };
@@ -272,25 +271,7 @@ palco.addEventListener('pointerleave', () => palco.removeAttribute('style'));
 verChaveiro();
 Promise.all(LETRAS.map((l) => document.fonts.load(`600 100px ${l.fonte}`))).then(verChaveiro);
 
-/* Impressora */
-
-const maquina = ligarImpressora($('#impressora'), (forma, filamento) => {
-    $('#imprimindo').textContent = `Imprimindo: ${forma.nome}`;
-    const b = $(`[name=filamento][value="${filamento}"]`);
-    if (b) b.checked = true;
-});
-if (maquina) {
-    $('#controle').hidden = false;
-    $('#filamentos').innerHTML = html`${FILAMENTOS.map((f, i) => html`<label title="${f.nome}"><input type="radio" name="filamento" value="${i}" aria-label="${f.nome}" ${i === 0 && 'checked'}><span style="--c:rgb(${f.cor.map((c) => Math.round(c * 255)).join(' ')})"></span></label>`)}`;
-    $('#filamentos').addEventListener('change', (e) => maquina.tingir(Number(e.target.value)));
-    $('#outra').addEventListener('click', maquina.outra);
-    window.maquina = maquina;
-} else $('.maquina').classList.add('sem');
-
 /* Início */
-
-// No celular a barra só aparece depois do perfil.
-new IntersectionObserver(([e]) => document.documentElement.classList.toggle('no-perfil', e.isIntersecting), { rootMargin: '-45% 0px 0px' }).observe($('#inicio'));
 
 async function comecar() {
     const rascunho = await lerRascunho();
