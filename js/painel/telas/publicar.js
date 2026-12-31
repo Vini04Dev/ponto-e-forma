@@ -10,7 +10,7 @@ export function abrir(raiz) {
     const frases = mudancas();
     raiz.innerHTML = frases.length
         ? html`<h1>${plural(frases.length, 'mudança pronta', 'mudanças prontas')}</h1>
-            <ul class="frases">${frases.map((f) => html`<li>${f}</li>`)}</ul>
+            <ul class="frases">${frases.map(([f, para]) => html`<li>${para ? html`<a href="#${para}">${f}</a>` : f}</li>`)}</ul>
             <p class="acoes"><button class="botao" type="button" id="publicar">Publicar</button><a class="botao claro" href="index.html">Ver antes</a><button class="link" type="button" id="descartar">Descartar</button></p>`
         : html`<h1>${acabou ? 'Publicado' : 'Tudo publicado'}</h1>
             <p>${acabou ? 'A loja já está com as mudanças.' : 'Mude uma peça e ela aparece aqui.'}</p>

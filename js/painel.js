@@ -15,10 +15,10 @@ import * as publicar from './painel/telas/publicar.js';
 const TELAS = { inicio, pecas, precos, encomendas, relatorios, divulgar, loja, publicar };
 const main = $('#tela');
 
-/** O endereço diz a tela e, às vezes, um detalhe: #pecas/medidas, #divulgar/id-da-peca. */
+/** O endereço diz a tela e, às vezes, um detalhe: #pecas/medidas, #pecas/ficha/id-da-peca, #precos/id-da-peca. */
 const onde = () => {
-    const [nome, detalhe] = decodeURIComponent(location.hash.slice(1)).split('/');
-    return TELAS[nome] ? [nome, detalhe] : ['inicio'];
+    const [nome, ...resto] = decodeURIComponent(location.hash.slice(1)).split('/');
+    return TELAS[nome] ? [nome, resto.join('/') || undefined] : ['inicio'];
 };
 
 let vez = 0;
@@ -28,7 +28,7 @@ async function desenhar(trocou = false) {
     // Cada desenho ganha uma raiz nova: os ouvintes da tela anterior vão embora com ela.
     const raiz = document.createElement('div');
     raiz.className = `tela ${nome}`;
-    await TELAS[nome].abrir(raiz, trocou ? detalhe : nome === 'divulgar' ? detalhe : undefined);
+    await TELAS[nome].abrir(raiz, trocou || ['divulgar', 'precos'].includes(nome) ? detalhe : undefined);
     if (minha !== vez) return;
     main.replaceChildren(raiz);
     for (const a of $$('.lateral nav a, .doca a')) a.hash === `#${nome}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
