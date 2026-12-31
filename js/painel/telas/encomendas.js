@@ -1,7 +1,7 @@
 // Encomendas: um quadro por etapa. Fica só neste aparelho, porque tem dados de clientes.
 import { $, avisar, html, lerPreco, prepararDialogo, real, whats } from '../../util.js';
 import { gravarCaderno, lerCaderno } from '../../dados.js';
-import { diasAte, dizerPrazo, ETAPAS, lerPedido, recado } from '../../encomendas.js';
+import { diasAte, dizerPrazo, ETAPAS, lerPedido, mudarEtapa, recado } from '../../encomendas.js';
 import { achar, estado, redesenhar } from '../estado.js';
 import { mostrarFotos, perguntar } from '../comum.js';
 
@@ -50,6 +50,7 @@ export async function abrir(raiz, detalhe) {
             <label class="campo">Pedido<textarea name="pedido" rows="3" maxlength="600" required>${e.pedido}</textarea></label>
             <div class="dois"><label class="campo">Valor total<input name="valor" inputmode="decimal" value="${e.valor ? (e.valor / 100).toFixed(2).replace('.', ',') : ''}" autocomplete="off"></label><label class="campo">Prazo<input name="prazo" type="date" value="${e.prazo}"></label></div>
             <label class="campo">Etapa<select name="etapa">${ETAPAS.map((n, i) => html`<option value="${i}" ${i === e.etapa && 'selected'}>${n}</option>`)}</select></label>
+            <label class="pago"><input type="checkbox" name="pago" ${e.pago && 'checked'}><span>Já recebi o pagamento</span></label>
             <label class="campo">Anotação<textarea name="nota" rows="2" maxlength="300">${e.nota}</textarea></label>
             <p class="acoes"><button class="botao">Guardar encomenda</button>${!nova && html`<button class="link vermelho" type="button" id="apagar">Excluir</button>`}</p>
         </form>`;
@@ -98,7 +99,8 @@ export async function abrir(raiz, detalhe) {
                 avisar(erro[1], true);
                 return f.elements[erro[0]].focus();
             }
-            Object.assign(e, { cliente: v.cliente.trim(), telefone: telefone && `55${telefone}`, pedido: v.pedido.trim(), valor, prazo: v.prazo, nota: v.nota.trim(), etapa: Number(v.etapa), peca });
+            Object.assign(e, { cliente: v.cliente.trim(), telefone: telefone && `55${telefone}`, pedido: v.pedido.trim(), valor, prazo: v.prazo, nota: v.nota.trim(), peca, pago: Boolean(v.pago) });
+            mudarEtapa(e, Number(v.etapa));
             if (nova) lista.push(e);
             etapaVista = e.etapa;
             ficha.close();
@@ -110,7 +112,7 @@ export async function abrir(raiz, detalhe) {
     const mover = (id, etapa) => {
         const e = lista.find((x) => x.id === id);
         if (!e || e.etapa === etapa) return;
-        e.etapa = etapa;
+        mudarEtapa(e, etapa);
         guardar();
         avisar(`${e.cliente || 'Encomenda'}: ${ETAPAS[etapa].toLowerCase()}.`);
     };

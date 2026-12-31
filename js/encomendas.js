@@ -106,6 +106,23 @@ export function lerPedido(texto, produtos, hoje = new Date()) {
     return r;
 }
 
+/** Muda a etapa e guarda o dia em que a encomenda foi entregue, para o relatório. */
+export function mudarEtapa(e, etapa, hoje = new Date()) {
+    if (etapa === 3 && !e.entregue) e.entregue = emTexto(hoje);
+    if (etapa < 3) delete e.entregue;
+    e.etapa = etapa;
+}
+
+/** Os itens de uma encomenda já guardada: quantas unidades de cada peça do catálogo. */
+export function itensDe(e, produtos) {
+    const itens = e.pedido.split('\n').map((l) => l.match(/^(\d{1,3})x (.+)$/)).filter(Boolean).flatMap(([, n, nome]) => {
+        const peca = acharPeca(nome, produtos);
+        return peca ? [{ n: Number(n), peca }] : [];
+    });
+    const unica = produtos.find((p) => p.id === e.peca);
+    return itens.length || !unica ? itens : [{ n: 1, peca: unica }];
+}
+
 /** Dias inteiros até o prazo (AAAA-MM-DD). Negativo quando passou. */
 export const diasAte = (prazo, hoje = new Date()) => {
     const [a, m, d] = prazo.split('-').map(Number);
