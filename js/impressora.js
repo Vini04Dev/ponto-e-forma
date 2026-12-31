@@ -90,9 +90,10 @@ function grade(n, m) {
 
 /**
  * Liga a impressora ao canvas. `aoTrocar(forma, filamento)` avisa quando outra peça começa.
- * Com `manual`, a peça não anda sozinha: quem manda é `imprimir(parte)`, de 0 a 1.
+ * Com `manual`, a peça não anda sozinha: quem manda é `imprimir(parte, longe)`, de 0 a 1.
+ * `camera(parte, longe, aspecto)` devolve { dist, alvo, incl, x, y } para enquadrar de outro jeito.
  */
-export function ligarImpressora(tela, aoTrocar = () => {}, { manual = false, inicial = 0 } = {}) {
+export function ligarImpressora(tela, aoTrocar = () => {}, { manual = false, inicial = 0, camera = null } = {}) {
     const gl = tela.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' });
     if (!gl) return null;
     const parado = matchMedia('(prefers-reduced-motion: reduce)');
@@ -146,6 +147,8 @@ export function ligarImpressora(tela, aoTrocar = () => {}, { manual = false, ini
     let espera = 0;
     let pedida = 0; // camadas pedidas no modo manual
     let volta = 0;
+    let longe = 0;
+    let longePedido = 0;
     let giro = 0.4;
     let impulso = 0;
     let cor = [...FILAMENTOS[filamento].cor];
@@ -185,13 +188,12 @@ export function ligarImpressora(tela, aoTrocar = () => {}, { manual = false, ini
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         // A câmera se afasta em telas estreitas para a mesa sempre caber.
-        const dist = 4.75 * Math.max(1, 0.98 / (L / A));
-        const incl = 0.43;
-        const olho = [0, 0.78 + Math.sin(incl) * dist, Math.cos(incl) * dist];
+        const { dist, alvo, incl, x: ladoX, y: ladoY } = camera?.(Math.min(1, andou / CAMADAS), longe, L / A) ?? { dist: 4.75 * Math.max(1, 0.98 / (L / A)), alvo: 0.78, incl: 0.43, x: 0, y: 0 };
+        const olho = [0, alvo + Math.sin(incl) * dist, Math.cos(incl) * dist];
         const f = 1 / Math.tan(0.31);
-        const proj = [(f * A) / L, 0, 0, 0, 0, f, 0, 0, 0, 0, -1.02, -1, 0, 0, -0.4, 0];
+        const proj = [(f * A) / L, 0, 0, 0, 0, f, 0, 0, -ladoX, -ladoY, -1.02, -1, 0, 0, -0.4, 0];
         const [c, s] = [Math.cos(incl), Math.sin(incl)];
-        const vista = [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, -0.78 * c, -0.78 * s - dist, 1];
+        const vista = [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, -alvo * c, -alvo * s - dist, 1];
         gl.uniformMatrix4fv(u.vp, false, vezes(proj, vista));
         gl.uniform3fv(u.olho, olho);
         gl.uniform1i(u.forma, forma);
@@ -218,7 +220,7 @@ export function ligarImpressora(tela, aoTrocar = () => {}, { manual = false, ini
         gl.uniform1f(u.altura, 0.62);
         gl.uniform1f(u.giro, 0);
         gl.uniform3fv(u.desloca, lugar);
-        gl.uniform3f(u.cor, 0.62, 0.55, 0.42);
+        gl.uniform3f(u.cor, ...(manual ? [0.68, 0.7, 0.67] : [0.62, 0.55, 0.42]));
         desenhar(bico);
     }
 
@@ -242,6 +244,7 @@ export function ligarImpressora(tela, aoTrocar = () => {}, { manual = false, ini
         if (manual) {
             andou += (pedida - andou) * Math.min(1, dt * 9);
             if (pedida - andou < 0.05 && pedida >= CAMADAS) andou = CAMADAS;
+            longe += (longePedido - longe) * Math.min(1, dt * 7);
             volta = (volta + dt * 0.9) % 1;
         } else if (pronta) {
             espera += dt;
@@ -251,7 +254,7 @@ export function ligarImpressora(tela, aoTrocar = () => {}, { manual = false, ini
         const h = Math.min(andou, CAMADAS) / CAMADAS;
         const a = (manual ? volta : andou % 1) * Math.PI * 2;
         const r = raio(a, h);
-        const destino = pronta ? [0, FORMAS[forma].altura + (manual ? 0.3 : 0.75), 0] : [Math.cos(a - giro) * r, h * FORMAS[forma].altura + 0.012, Math.sin(a - giro) * r];
+        const destino = pronta ? [0, FORMAS[forma].altura + (manual ? 2.6 : 0.75), 0] : [Math.cos(a - giro) * r, h * FORMAS[forma].altura + 0.012, Math.sin(a - giro) * r];
         const pressa = Math.min(1, dt * (pronta ? 3 : manual ? 14 : andou < 1.5 ? 8 : 60));
         for (let i = 0; i < 3; i++) lugar[i] += (destino[i] - lugar[i]) * pressa;
         pintar();
@@ -287,6 +290,8 @@ export function ligarImpressora(tela, aoTrocar = () => {}, { manual = false, ini
         if (parado.matches) pintar();
     });
     for (const t of ['pointerup', 'pointercancel']) tela.addEventListener(t, () => (x = null));
+    // Um toque sem arrastar troca de peça.
+    if (!manual) tela.addEventListener('click', () => Math.abs(impulso) < 0.3 && trocar((forma + 1) % FORMAS.length));
 
     medir();
     trocar(inicial);
@@ -311,10 +316,12 @@ export function ligarImpressora(tela, aoTrocar = () => {}, { manual = false, ini
                 pintar();
             }
         },
-        imprimir(parte) {
+        imprimir(parte, afastar = 0) {
+            longePedido = afastar;
             pedida = CAMADAS * Math.max(0, Math.min(1, parte));
             if (parado.matches) {
                 andou = pedida;
+                longe = longePedido;
                 pintar();
             }
         },
