@@ -29,6 +29,8 @@ main > .presentes.sem { height: auto; }
     .presentes h3 { font-size: min(9.6vw, 2.9rem); }
     .presentes li p { margin-top: .5rem; font-size: 1.04rem; }
     .presentes .texto .botao { margin-top: .4rem; }
+    .presentes .cores { flex-wrap: nowrap; gap: 0; }
+    .presentes .cores span { width: min(2.75rem, 11vw); height: min(2.75rem, 11vw); }
     .nomes { bottom: 1.2rem; }
     .nomes button { padding: 0 .72rem; font-size: .88rem; }
 }

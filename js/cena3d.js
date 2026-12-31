@@ -82,6 +82,13 @@ export function ligarCena({ tela, palco, onde, mostrar, calmo }) {
     base.castShadow = true;
     cena.add(base, chao);
 
+    // Cores escolhidas: cada peça guarda a sua e muda aos poucos.
+    const trocas = new Map();
+    const pintar = (n, cor) => {
+        for (const { material: m, alvo } of pecas[n].tintas.map((f) => f(cor))) trocas.set(m, alvo);
+        acordar();
+    };
+
     let L = 0;
     let A = 0;
     function medir() {
@@ -89,13 +96,15 @@ export function ligarCena({ tela, palco, onde, mostrar, calmo }) {
         renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
         renderer.setSize(L, A, false);
         const largo = L > 820;
-        const dist = largo ? 6.6 : 9.1 * Math.max(1, 0.58 / (L / A));
+        // No celular, a peça cabe entre o título e o texto, que ocupam uns 430 px.
+        const vao = A - 430;
+        const dist = largo ? 6.6 : Math.max((A * 1.95) / vao / 0.425, 5.2 / (L / A));
         camera.aspect = L / A;
         camera.position.set(0, 0.78 + dist * 0.27, dist * 0.96);
         camera.lookAt(0, 0.78, 0);
         // A peça fica à direita do texto; no celular, acima dele.
         if (largo) camera.setViewOffset(L, A, -Math.min(L * 0.2, 430), A * 0.02, L, A);
-        else camera.setViewOffset(L, A, 0, A * 0.105, L, A);
+        else camera.setViewOffset(L, A, 0, A / 2 - 118 - vao / 2, L, A);
         camera.updateProjectionMatrix();
     }
 
@@ -136,6 +145,7 @@ export function ligarCena({ tela, palco, onde, mostrar, calmo }) {
         quadro = requestAnimationFrame(andar);
         const dt = Math.min(agora - antes, 200);
         antes = agora;
+        for (const [m, alvo] of trocas) m.color.lerp(alvo, 1 - Math.exp(-dt / 110));
         t += (onde() - t) * (calmo.matches ? 1 : 1 - Math.exp(-dt / 130));
         giro += impulso * dt;
         impulso *= Math.exp(-dt / 420);
@@ -169,4 +179,5 @@ export function ligarCena({ tela, palco, onde, mostrar, calmo }) {
         if (perto) acordar();
     }, { rootMargin: '15%' }).observe(palco);
     document.addEventListener('visibilitychange', acordar);
+    return { pintar };
 }
