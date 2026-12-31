@@ -9,7 +9,8 @@ let etapaVista = 0;
 const ficha = $('#encomenda');
 prepararDialogo(ficha);
 
-export async function abrir(raiz) {
+/** `detalhe` abre direto uma ficha: o id de uma encomenda ou "nova". */
+export async function abrir(raiz, detalhe) {
     const lista = await lerCaderno('encomendas', []);
     const guardar = async () => {
         try {
@@ -144,5 +145,10 @@ export async function abrir(raiz) {
         s?.classList.remove('recebe');
         if (s) mover(ev.dataTransfer.getData('text/plain'), Number(s.dataset.etapa));
     });
+    const pedida = lista.find((e) => e.id === detalhe);
+    if (pedida || detalhe === 'nova') {
+        abrirFicha(pedida);
+        if (pedida && !pedida.prazo) $('[name=prazo]', ficha).focus();
+    }
     return mostrarFotos(raiz);
 }
