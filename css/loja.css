@@ -18,12 +18,14 @@ main > section { padding-inline: max(1.25rem, (100vw - 80rem) / 2); }
 .busca input { border-radius: 99px; background: var(--creme); border-color: transparent; padding-inline: 1.4rem; }
 .filtros { display: flex; gap: .3rem; margin: 1.8rem calc(50% - 50vw) 2rem; padding: .3rem max(1.25rem, (100vw - 80rem) / 2); overflow-x: auto; scrollbar-width: none; }
 .filtros::-webkit-scrollbar { display: none; }
-/* Categorias em círculos, como os destaques do perfil */
+/* Categorias em círculos, com ícones no traço da logo */
 .filtros button { flex: none; display: grid; justify-items: center; gap: .55rem; width: 7.2rem; padding: 0; border: 0; background: none; font-weight: 500; font-size: .92rem; line-height: 1.2; }
-.filtros img { width: 5.2rem; aspect-ratio: 1; padding: .28rem; border-radius: 50%; object-fit: cover; box-shadow: inset 0 0 0 2px rgb(69 87 63 / .2); transition: box-shadow .2s, scale .3s; }
-.filtros button:hover img { scale: 1.05; }
+.filtros svg { width: 5rem; height: 5rem; padding: 1.1rem; border-radius: 50%; background: var(--creme); fill: none; stroke: currentcolor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; color: var(--mata); transition: background .25s, color .25s, scale .3s; }
+.filtros .cheio { fill: var(--pessego); stroke: none; }
+.filtros button:hover svg { scale: 1.05; }
 .filtros [aria-pressed=true] { font-weight: 600; }
-.filtros [aria-pressed=true] img { box-shadow: inset 0 0 0 3px var(--brasa); }
+.filtros [aria-pressed=true] svg { background: var(--verde); color: #fff; }
+.filtros [aria-pressed=true] .cheio { fill: #c98468; }
 .grade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.4rem 1.2rem; }
 .grade li { min-width: 0; }
 .grade a { display: grid; gap: .25rem; text-decoration: none; }

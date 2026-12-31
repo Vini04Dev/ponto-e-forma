@@ -1,5 +1,6 @@
 import { $, $$, avisar, guardado, html, linkSeguro, plural, precoDe, prepararDialogo, simples, whats } from './util.js';
 import { comEnderecos, lerPublicado, lerRascunho } from './dados.js';
+import { icone } from './icones.js';
 import { CORES, desenharChaveiro, LETRAS } from './chaveiro.js';
 
 let loja = { whatsapp: '5519993838416' };
@@ -40,8 +41,7 @@ function desenharGrade() {
 
 function desenharFiltros() {
     const usadas = loja.categorias.filter((c) => produtos.some((p) => p.categoria === c));
-    const foto = (c) => (c ? produtos.find((p) => p.categoria === c).vistas[0] : 'img/marca.svg');
-    $('#filtros').innerHTML = html`${['', ...usadas].map((c) => html`<button type="button" data-categoria="${c}" aria-pressed="${c === categoria}"><img src="${foto(c)}" width="83" height="83" alt="">${c || 'Tudo'}</button>`)}`;
+    $('#filtros').innerHTML = html`${['', ...usadas].map((c) => html`<button type="button" data-categoria="${c}" aria-pressed="${c === categoria}">${icone(c)}${c || 'Tudo'}</button>`)}`;
 }
 
 $('#busca').addEventListener('input', desenharGrade);
