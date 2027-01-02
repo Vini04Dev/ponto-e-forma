@@ -15,7 +15,7 @@ Product catalog for Ponto & Forma, a 3D printing studio in São Sebastião do Pa
 - **Instagram captions:** paste a caption and the panel fills in name, description, size, material, price and category. It also writes captions and draws post images.
 - **Many at once:** drop a batch of photos and each one becomes a hidden draft to finish later.
 - **Pricing:** filament, energy, labor and margin turn into a suggested price, next to the whole price table.
-- **Orders:** paste the customer's WhatsApp message to fill in name, phone, items, total and date, then track the order from chat to delivery. Customer data never leaves the device.
+- **Orders:** paste the customer's WhatsApp message to fill in name, phone, items, total and date, then track the order from chat to delivery. Delivered orders can be closed one by one or all at once, and stay in a list by month. Customer data never leaves the device.
 - **Publishing:** the panel lists what changed and publishes with one tap. In this demo it applies to the current browser only.
 
 ## Data
