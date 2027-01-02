@@ -54,8 +54,13 @@ export function avisar(mensagem, erro = false, seguir) {
     const el = (avisar.el ??= $('#aviso'));
     // Com um diálogo aberto, o link levaria para uma tela que está atrás dele.
     const link = seguir && !$('dialog[open]');
-    el.innerHTML = html`${mensagem}${link && html` <a href="${seguir[1]}">${seguir[0]}</a>`}`;
-    el.onclick = (e) => e.target.closest('a') && el.classList.remove('visivel');
+    const fazer = link && typeof seguir[1] === 'function' && seguir[1];
+    el.innerHTML = html`${mensagem}${link && (fazer ? html` <button type="button">${seguir[0]}</button>` : html` <a href="${seguir[1]}">${seguir[0]}</a>`)}`;
+    el.onclick = (e) => {
+        if (!e.target.closest('a, button')) return;
+        el.classList.remove('visivel');
+        if (fazer) fazer();
+    };
     el.className = erro ? 'aviso visivel erro' : 'aviso visivel';
     // Um diálogo aberto fica acima de tudo, então o aviso precisa entrar nele.
     ($$('dialog[open]').at(-1) ?? document.body).append(el);

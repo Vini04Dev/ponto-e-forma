@@ -38,7 +38,7 @@ export async function abrir(raiz, detalhe) {
                 return html`<li draggable="true" data-id="${e.id}">
                     <button class="abrir" type="button" data-abrir="${e.id}">${p && html`<img data-ref="${p.fotos[0] ?? 'img/sem-foto.svg'}" width="56" height="56" alt="">`}<span><strong>${e.cliente || 'Sem nome'}</strong><small>${e.pedido}</small></span></button>
                     <p>${e.valor > 0 && html`<b>${real(e.valor)}</b>`}${e.prazo && i < 3 && html`<em class="${diasAte(e.prazo) < 0 && 'atrasada'}">${dizerPrazo(e.prazo)}</em>`}${i === ENTREGUE && devendo(e) && html`<em class="atrasada">Falta receber</em>`}</p>
-                    <div>${e.telefone && html`<a class="link" href="${whats(e.telefone, recado(e))}" target="_blank" rel="noopener">Avisar</a>`}${i < 3 && html`<button class="link" type="button" data-avanca="${e.id}">${['Começar a imprimir', 'Ficou pronta', 'Entreguei'][i]}</button>`}${i === ENTREGUE && devendo(e) && html`<button class="link" type="button" data-recebi="${e.id}">Recebi</button>`}</div>
+                    <div>${e.telefone && html`<a class="link" href="${whats(e.telefone, recado(e))}" target="_blank" rel="noopener">Avisar</a>`}${i < 3 && html`<button class="link" type="button" data-avanca="${e.id}">${['Começar a imprimir', 'Ficou pronta', 'Entreguei'][i]}</button>`}${i === ENTREGUE && devendo(e) && html`<button class="link" type="button" data-recebi="${e.id}">Recebi</button>`}${i === ENTREGUE && html`<button class="link" type="button" data-finaliza="${e.id}">Finalizar</button>`}</div>
                 </li>`;
             })}</ul>${!de(i).length && html`<p class="nota">Nada aqui.</p>`}</section>`,
         )}</div>`;
@@ -153,9 +153,25 @@ export async function abrir(raiz, detalhe) {
         ficha.showModal();
     }
 
+    /** Tira do quadro uma ou várias de uma vez. O que falta receber continua nos relatórios. */
+    const finalizar = async (quais) => {
+        const antes = new Map(quais.map((e) => [e.id, e.etapa]));
+        for (const e of quais) mudarEtapa(e, FINALIZADA);
+        await guardar();
+        const devem = quais.filter(devendo);
+        const falta = devem.length ? ` Falta receber ${real(devem.reduce((s, e) => s + e.valor, 0))}.` : '';
+        avisar(`${quais.length > 1 ? `${quais.length} encomendas finalizadas.` : `${quais[0].cliente || 'Encomenda'}: finalizada.`}${falta}`, false, ['Desfazer', async () => {
+            // Lê de novo: a lista pode ter mudado enquanto o aviso estava na tela.
+            const agora = await lerCaderno('encomendas', []);
+            for (const e of agora) if (antes.has(e.id)) mudarEtapa(e, antes.get(e.id));
+            await gravarCaderno('encomendas', agora).catch(() => avisar('Este navegador não deixou guardar a encomenda.', true));
+            redesenhar();
+        }]);
+    };
     const mover = (id, etapa) => {
         const e = lista.find((x) => x.id === id);
         if (!e || e.etapa === etapa) return;
+        if (etapa === FINALIZADA) return finalizar([e]);
         mudarEtapa(e, etapa);
         guardar();
         const quem = e.cliente || 'Encomenda';
@@ -168,6 +184,7 @@ export async function abrir(raiz, detalhe) {
         if (b.id === 'anotar') abrirFicha();
         if (b.dataset.abrir) abrirFicha(lista.find((e) => e.id === b.dataset.abrir));
         if (b.dataset.avanca) mover(b.dataset.avanca, lista.find((e) => e.id === b.dataset.avanca).etapa + 1);
+        if (b.dataset.finaliza) mover(b.dataset.finaliza, FINALIZADA);
         if (b.dataset.recebi) {
             lista.find((e) => e.id === b.dataset.recebi).pago = true;
             guardar();
