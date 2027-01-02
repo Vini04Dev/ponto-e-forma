@@ -1,5 +1,5 @@
 {
-  "versao": "2026-12-30T00:00:00.000Z",
+  "versao": "2026-12-31T00:00:00.000Z",
   "loja": {
     "nome": "Ponto & Forma",
     "cidade": "São Sebastião do Paraíso, MG",
@@ -20,7 +20,7 @@
       "aviso": "Use apenas vela de LED. A vela não acompanha o kit.",
       "cores": [],
       "personaliza": "",
-      "fotos": ["catalogo/fotos/presepio-1.webp", "catalogo/fotos/presepio-2.webp", "catalogo/fotos/presepio-3.webp", "catalogo/fotos/presepio-4.webp"],
+      "fotos": ["catalogo/fotos/presepio-capa.webp", "catalogo/fotos/presepio-1.webp", "catalogo/fotos/presepio-2.webp", "catalogo/fotos/presepio-3.webp", "catalogo/fotos/presepio-4.webp"],
       "novo": false,
       "visivel": true
     },
@@ -35,7 +35,7 @@
       "aviso": "Os controles não acompanham o suporte.",
       "cores": [],
       "personaliza": "",
-      "fotos": ["catalogo/fotos/controles-1.webp", "catalogo/fotos/controles-2.webp", "catalogo/fotos/controles-3.webp"],
+      "fotos": ["catalogo/fotos/controles-capa.webp", "catalogo/fotos/controles-1.webp", "catalogo/fotos/controles-2.webp", "catalogo/fotos/controles-3.webp"],
       "novo": true,
       "visivel": true
     },
@@ -50,7 +50,7 @@
       "aviso": "",
       "cores": [],
       "personaliza": "Nome no chaveiro",
-      "fotos": ["catalogo/fotos/chaveiro-1.webp", "catalogo/fotos/chaveiro-2.webp"],
+      "fotos": ["catalogo/fotos/chaveiro-capa.webp", "catalogo/fotos/chaveiro-1.webp", "catalogo/fotos/chaveiro-2.webp"],
       "novo": false,
       "visivel": true
     },
@@ -65,7 +65,7 @@
       "aviso": "",
       "cores": [],
       "personaliza": "",
-      "fotos": ["catalogo/fotos/marcadores-1.webp", "catalogo/fotos/marcadores-2.webp", "catalogo/fotos/marcadores-3.webp"],
+      "fotos": ["catalogo/fotos/marcadores-capa.webp", "catalogo/fotos/marcadores-1.webp", "catalogo/fotos/marcadores-2.webp", "catalogo/fotos/marcadores-3.webp"],
       "novo": false,
       "visivel": true
     },
@@ -80,7 +80,7 @@
       "aviso": "",
       "cores": [],
       "personaliza": "",
-      "fotos": ["catalogo/fotos/cozinha-1.webp", "catalogo/fotos/cozinha-2.webp"],
+      "fotos": ["catalogo/fotos/cozinha-capa.webp", "catalogo/fotos/cozinha-1.webp", "catalogo/fotos/cozinha-2.webp"],
       "novo": true,
       "visivel": true
     },
@@ -95,7 +95,7 @@
       "aviso": "",
       "cores": [],
       "personaliza": "",
-      "fotos": ["catalogo/fotos/colher-1.webp", "catalogo/fotos/colher-2.webp"],
+      "fotos": ["catalogo/fotos/colher-capa.webp", "catalogo/fotos/colher-1.webp", "catalogo/fotos/colher-2.webp"],
       "novo": true,
       "visivel": true
     },
@@ -110,7 +110,7 @@
       "aviso": "",
       "cores": [],
       "personaliza": "",
-      "fotos": ["catalogo/fotos/colorir-1.webp", "catalogo/fotos/colorir-2.webp", "catalogo/fotos/colorir-3.webp"],
+      "fotos": ["catalogo/fotos/colorir-capa.webp", "catalogo/fotos/colorir-1.webp", "catalogo/fotos/colorir-2.webp", "catalogo/fotos/colorir-3.webp"],
       "novo": false,
       "visivel": true
     },
@@ -125,7 +125,7 @@
       "aviso": "",
       "cores": [],
       "personaliza": "",
-      "fotos": ["catalogo/fotos/enfeites-1.webp", "catalogo/fotos/enfeites-2.webp", "catalogo/fotos/enfeites-3.webp", "catalogo/fotos/enfeites-4.webp"],
+      "fotos": ["catalogo/fotos/enfeites-capa.webp", "catalogo/fotos/enfeites-1.webp", "catalogo/fotos/enfeites-2.webp", "catalogo/fotos/enfeites-3.webp", "catalogo/fotos/enfeites-4.webp"],
       "novo": false,
       "visivel": true
     },
@@ -140,7 +140,7 @@
       "aviso": "",
       "cores": [],
       "personaliza": "",
-      "fotos": ["catalogo/fotos/arvore-1.webp", "catalogo/fotos/arvore-2.webp"],
+      "fotos": ["catalogo/fotos/arvore-capa.webp", "catalogo/fotos/arvore-1.webp", "catalogo/fotos/arvore-2.webp"],
       "novo": false,
       "visivel": true
     },
@@ -155,7 +155,7 @@
       "aviso": "",
       "cores": [],
       "personaliza": "",
-      "fotos": ["catalogo/fotos/letreiro-1.webp"],
+      "fotos": ["catalogo/fotos/letreiro-capa.webp", "catalogo/fotos/letreiro-1.webp"],
       "novo": false,
       "visivel": true
     }

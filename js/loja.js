@@ -1,12 +1,18 @@
 import { $, $$, avisar, guardado, html, linkSeguro, plural, precoDe, prepararDialogo, simples, whats } from './util.js';
 import { comEnderecos, lerPublicado, lerRascunho } from './dados.js';
-import { FILAMENTOS, ligarImpressora } from './impressora.js';
+import { icone } from './icones.js';
 import { CORES, desenharChaveiro, LETRAS } from './chaveiro.js';
 
 let loja = { whatsapp: '5519993838416' };
 let produtos = [];
 let categoria = '';
 let lista = guardado.ler('lista', []);
+// Nome e data vão na mensagem, para o ateliê não precisar perguntar.
+const quem = guardado.ler('quem', { nome: '', prazo: '' });
+
+/** Resolve quando o catálogo chega; as seções da página esperam por ele. */
+let avisarPronto;
+export const pronto = new Promise((ok) => (avisarPronto = ok));
 
 const achar = (id) => produtos.find((p) => p.id === id);
 
@@ -14,7 +20,7 @@ const achar = (id) => produtos.find((p) => p.id === id);
 
 const cartao = (p, i) => html`<li>
     <a href="#peca/${p.id}">
-        <span class="foto"><img src="${p.vistas[0]}" width="800" height="800" alt="" ${i > 3 && 'loading=lazy'} decoding="async">${p.vistas[1] && html`<img class="outra" src="${p.vistas[1]}" width="800" height="800" alt="" loading="lazy" decoding="async">`}${p.novo && html`<em>Novidade</em>`}</span>
+        <span class="foto"><img src="${p.vistas[0]}" width="800" height="800" alt="" ${i > 4 && 'loading=lazy'} decoding="async">${p.vistas[1] && html`<img class="outra" src="${p.vistas[1]}" width="800" height="800" alt="" loading="lazy" decoding="async">`}${p.novo && html`<em>Novidade</em>`}</span>
         <strong>${p.nome}</strong>
         <span class="${p.preco ? 'preco' : 'preco sem'}">${precoDe(p)}</span>
     </a>
@@ -35,7 +41,7 @@ function desenharGrade() {
 
 function desenharFiltros() {
     const usadas = loja.categorias.filter((c) => produtos.some((p) => p.categoria === c));
-    $('#filtros').innerHTML = html`${['', ...usadas].map((c) => html`<button type="button" data-categoria="${c}" aria-pressed="${c === categoria}">${c || 'Tudo'}</button>`)}`;
+    $('#filtros').innerHTML = html`${['', ...usadas].map((c) => html`<button type="button" data-categoria="${c}" aria-pressed="${c === categoria}">${icone(c)}${c || 'Tudo'}</button>`)}`;
 }
 
 $('#busca').addEventListener('input', desenharGrade);
@@ -67,6 +73,8 @@ function abrirPeca(p) {
         ['Material', p.material],
         ['Atenção', p.aviso],
     ].filter(([, v]) => v);
+    // As da mesma categoria vêm primeiro.
+    const outras = produtos.filter((o) => o !== p).sort((a, b) => (b.categoria === p.categoria) - (a.categoria === p.categoria)).slice(0, 4);
     peca.innerHTML = html`<div class="folha">
         <button class="fechar" type="button" data-fechar aria-label="Fechar"></button>
         <div class="galeria">
@@ -83,6 +91,7 @@ function abrirPeca(p) {
             <p class="acoes"><button class="botao" type="submit" value="whats">Pedir no WhatsApp</button><button class="botao claro" type="submit" value="lista">Guardar na lista</button></p>
             <button class="link" type="button" id="mandar">Enviar esta peça para alguém</button>
         </form>
+        ${outras.length > 0 && html`<div class="outras"><h3>Veja também</h3><ul>${outras.map((o) => html`<li><a href="#peca/${o.id}"><img src="${o.vistas[0]}" width="240" height="240" alt="" loading="lazy"><span>${o.nome}</span></a></li>`)}</ul></div>`}
     </div>`;
     if (!peca.open) {
         rolagem = scrollY;
@@ -146,7 +155,7 @@ addEventListener('hashchange', verEndereco);
 
 /* Lista e WhatsApp */
 
-const conversar = (mensagem) => open(whats(loja.whatsapp, mensagem), '_blank', 'noopener');
+export const conversar = (mensagem) => open(whats(loja.whatsapp, mensagem), '_blank', 'noopener');
 const nomeDo = (item) => item.nome ?? achar(item.id)?.nome;
 const linha = (item) => {
     const p = achar(item.id);
@@ -175,6 +184,9 @@ function salvarLista() {
     $('#quantos').textContent = total;
 }
 
+/** As linhas com o nome e a data de quem pede, quando preenchidos. */
+const assinar = () => [quem.nome.trim() && `\nMeu nome: ${quem.nome.trim()}`, quem.prazo && `\nPreciso para: ${quem.prazo.split('-').reverse().join('/')}`, '\n'].filter(Boolean).join('');
+
 const janela = $('#lista');
 prepararDialogo(janela);
 function desenharLista() {
@@ -190,12 +202,17 @@ function desenharLista() {
                           <div class="conta"><button type="button" data-menos="${i}" aria-label="Tirar um de ${nomeDo(item)}">−</button><b>${item.quantidade}</b><button type="button" data-mais="${i}" aria-label="Mais um de ${nomeDo(item)}">+</button></div>
                       </li>`,
                   )}</ul>
+                  <div class="dados"><label class="campo">Seu nome<input name="nome" value="${quem.nome}" maxlength="60" autocomplete="name"></label><label class="campo">Para quando?<input name="prazo" type="date" value="${quem.prazo}"></label></div>
                   <p class="acoes"><button class="botao" type="button" id="enviar">Enviar no WhatsApp</button></p>
-                  <p class="nota">Nada é cobrado aqui. O valor e a entrega são combinados na conversa.</p>`
+                  <p class="nota">Nada é cobrado aqui. O valor e a entrega a gente combina na conversa.</p>`
                 : html`<p>Sua lista está vazia. Abra uma peça e toque em Guardar na lista.</p><p class="acoes"><button class="botao" type="button" data-fechar>Ver o catálogo</button></p>`
         }
     </div>`;
 }
+janela.addEventListener('input', (e) => {
+    quem[e.target.name] = e.target.value;
+    guardado.gravar('quem', quem);
+});
 $('#abrir-lista').addEventListener('click', () => {
     desenharLista();
     janela.showModal();
@@ -209,7 +226,7 @@ janela.addEventListener('click', (e) => {
         desenharLista();
         ($(`[data-${mais ? 'mais' : 'menos'}="${mais ?? menos}"]`, janela) ?? $('.fechar', janela)).focus();
     }
-    if (e.target.id === 'enviar') conversar(`Oi! Fiz esta lista no site da Ponto & Forma:\n\n${lista.map(linha).join('\n')}\n\nPode me passar os valores?`);
+    if (e.target.id === 'enviar') conversar(`Oi! Fiz esta lista no site da Ponto & Forma:\n\n${lista.map(linha).join('\n')}\n${assinar()}\nPode me passar os valores?`);
 });
 
 /* Chaveiro com nome */
@@ -240,7 +257,7 @@ $('#form-nome').addEventListener('submit', (e) => {
     }
     const l = LETRAS[chaveiro.letra];
     conversar(
-        `Oi! Montei um chaveiro no site:\n\nNome: ${nome}\nLetra: ${l.nome.toLowerCase()}\nCor do nome: ${chaveiro.cor[0].toLowerCase()}${l.contorno ? `\nContorno: ${chaveiro.contorno[0].toLowerCase()}` : ''}\n\nQuanto fica?`,
+        `Oi! Montei um chaveiro no site:\n\nNome no chaveiro: ${nome}\nLetra: ${l.nome.toLowerCase()}\nCor do nome: ${chaveiro.cor[0].toLowerCase()}${l.contorno ? `\nContorno: ${chaveiro.contorno[0].toLowerCase()}` : ''}\n\nQuanto fica?`,
     );
 });
 // A peça inclina de leve com o cursor.
@@ -253,21 +270,6 @@ palco.addEventListener('pointermove', (e) => {
 palco.addEventListener('pointerleave', () => palco.removeAttribute('style'));
 verChaveiro();
 Promise.all(LETRAS.map((l) => document.fonts.load(`600 100px ${l.fonte}`))).then(verChaveiro);
-
-/* Impressora */
-
-const maquina = ligarImpressora($('#impressora'), (forma, filamento) => {
-    $('#imprimindo').textContent = `Imprimindo: ${forma.nome}`;
-    const b = $(`[name=filamento][value="${filamento}"]`);
-    if (b) b.checked = true;
-});
-if (maquina) {
-    $('#controle').hidden = false;
-    $('#filamentos').innerHTML = html`${FILAMENTOS.map((f, i) => html`<label title="${f.nome}"><input type="radio" name="filamento" value="${i}" aria-label="${f.nome}" ${i === 0 && 'checked'}><span style="--c:rgb(${f.cor.map((c) => Math.round(c * 255)).join(' ')})"></span></label>`)}`;
-    $('#filamentos').addEventListener('change', (e) => maquina.tingir(Number(e.target.value)));
-    $('#outra').addEventListener('click', maquina.outra);
-    window.maquina = maquina;
-} else $('.maquina').classList.add('sem');
 
 /* Início */
 
@@ -291,6 +293,7 @@ async function comecar() {
     }
     desenharFiltros();
     desenharGrade();
+    avisarPronto({ loja, produtos });
     verEndereco();
 }
 comecar().catch(() => {

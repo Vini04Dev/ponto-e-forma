@@ -1,0 +1,11 @@
+/* A logo em movimento. O cubo e o anel são desenhados quadro a quadro em js/secoes/anel.js. */
+.logo { display: block; overflow: visible; }
+.logo :is(.cresce, .fio, .astro) { transform-box: fill-box; }
+.logo .cresce { transform-origin: 50% 100%; }
+.logo .fio { transform-origin: 50% 0; }
+.logo .astro { transform-origin: 50% 50%; }
+.logo .aro { stroke-dasharray: 1; animation: marca-aro 1.3s cubic-bezier(.6, 0, .25, 1) both; }
+.logo .aro.dentro { animation-delay: .25s; }
+.logo .dizer { animation: marca-dizer .8s .5s ease-out both; }
+@keyframes marca-aro { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes marca-dizer { from { opacity: 0; transform: translateY(24px); } }
