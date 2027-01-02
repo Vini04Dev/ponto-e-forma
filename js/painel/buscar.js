@@ -1,6 +1,7 @@
 // Busca do painel: telas, peças e encomendas num campo só, com Ctrl K.
 import { $, $$, html, prepararDialogo, simples } from '../util.js';
 import { lerCaderno } from '../dados.js';
+import { ETAPAS } from '../encomendas.js';
 import { achar, estado } from './estado.js';
 import { mostrarFotos } from './comum.js';
 import { abrirEditor } from './editor.js';
@@ -10,6 +11,7 @@ const TELAS = [
     ['pecas', 'Peças'],
     ['precos', 'Preços e custo'],
     ['encomendas', 'Encomendas'],
+    ['encomendas/finalizadas', 'Encomendas finalizadas'],
     ['relatorios', 'Relatórios, vendas e estoque'],
     ['divulgar', 'Divulgar no Instagram'],
     ['loja', 'Contatos e categorias'],
@@ -43,7 +45,7 @@ export async function buscar() {
             ${TELAS.filter(([, n]) => bate(n)).map(([k, n]) => html`<li><button type="button" data-tela="${k}"><strong>${n}</strong><small>Tela</small></button></li>`)}
             ${ACOES.filter(([, n]) => bate(n)).map(([k, n]) => html`<li><button type="button" data-tela="${k}"><strong>${n}</strong><small>Criar</small></button></li>`)}
             ${t && estado.dados.produtos.filter((p) => bate(p.nome, p.categoria)).slice(0, 8).map((p) => html`<li><button type="button" data-peca="${p.id}"><img data-ref="${p.fotos[0] ?? 'img/sem-foto.svg'}" width="44" height="44" alt=""><strong>${p.nome}</strong><small>Peça</small></button></li>`)}
-            ${t && encomendas.filter((e) => bate(e.cliente, e.pedido)).slice(0, 5).map((e) => html`<li><button type="button" data-tela="encomendas/${e.id}"><strong>${e.cliente || e.pedido.split('\n')[0]}</strong><small>Encomenda</small></button></li>`)}`;
+            ${t && encomendas.filter((e) => bate(e.cliente, e.pedido)).slice(0, 5).map((e) => html`<li><button type="button" data-tela="encomendas/${e.id}"><strong>${e.cliente || e.pedido.split('\n')[0]}</strong><small>${ETAPAS[e.etapa]}</small></button></li>`)}`;
         if (!ul.querySelector('button')) ul.innerHTML = html`<li class="nota">Nada com esse nome.</li>`;
         mostrarFotos(ul);
         marcar(0);
