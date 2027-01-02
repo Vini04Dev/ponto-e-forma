@@ -1,17 +1,17 @@
 /* Casca: menu lateral solto da borda, conteúdo ao lado */
-body { --menu: 17rem; }
+body { --menu: 17rem; --letra-titulo: clamp(2.2rem, 4.4vw, 3.4rem); }
 .lateral { position: fixed; z-index: 30; inset: 1rem auto 1rem 1rem; width: var(--menu); display: flex; flex-direction: column; gap: 1.1rem; padding: 1.1rem; border-radius: 2.2rem; background: var(--mata) radial-gradient(24rem 20rem at 20% 100%, #55704f, transparent 75%); color: #f7efe4; overflow-y: auto; scrollbar-width: none; box-shadow: 0 1.6rem 3rem -1.8rem rgb(20 30 20 / .8); }
 .lateral .marca { display: flex; align-items: center; gap: .8rem; padding: .2rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; text-decoration: none; }
 .lateral .marca img { flex: none; }
-.lateral .marca small { display: block; color: #c9d3c1; font-weight: 400; font-size: .86rem; letter-spacing: 0; }
+.lateral .marca small { display: block; color: #c9d3c1; font-weight: 400; font-size: var(--letra-mini); letter-spacing: 0; }
 .abrir-busca { display: flex; align-items: center; justify-content: space-between; min-height: 2.9rem; padding: 0 .7rem 0 1.1rem; border: 0; border-radius: 99px; background: rgb(255 255 255 / .1); color: #dfe6d6; }
 .abrir-busca:hover { background: rgb(255 255 255 / .16); }
-kbd { padding: .1rem .55rem; border-radius: .6rem; background: rgb(255 255 255 / .12); font: 500 .8rem/1.6 Montserrat, sans-serif; }
+kbd { padding: .1rem .55rem; border-radius: .6rem; background: rgb(255 255 255 / .12); font: 500 var(--letra-mini)/1.6 Montserrat, sans-serif; }
 .lateral nav { display: grid; gap: .15rem; }
-.lateral nav a { display: flex; align-items: center; justify-content: space-between; min-height: 2.9rem; padding: 0 .6rem 0 1.1rem; border-radius: 99px; font-weight: 500; font-size: 1.05rem; text-decoration: none; transition: background .2s; }
+.lateral nav a { display: flex; align-items: center; justify-content: space-between; min-height: 2.9rem; padding: 0 .6rem 0 1.1rem; border-radius: 99px; font-weight: 500; font-size: var(--letra-texto); text-decoration: none; transition: background .2s; }
 .lateral nav a:hover { background: rgb(255 255 255 / .08); }
 .lateral nav [aria-current] { background: var(--creme); color: var(--mata); font-weight: 600; }
-.lateral nav b { min-width: 1.8rem; padding: .1rem .5rem; border-radius: 99px; background: rgb(255 255 255 / .14); font-weight: 600; font-size: .86rem; text-align: center; }
+.lateral nav b { min-width: 1.8rem; padding: .1rem .5rem; border-radius: 99px; background: rgb(255 255 255 / .14); font-weight: 600; font-size: var(--letra-mini); text-align: center; }
 .lateral nav [aria-current] b { background: var(--pessego); }
 .situacao { display: grid; gap: .7rem; margin-top: auto; padding: 1.1rem; border-radius: 1.5rem; background: rgb(255 255 255 / .09); font-weight: 500; }
 .situacao .botao { background: var(--pessego); color: var(--mata); padding-inline: 1rem; }
@@ -28,7 +28,7 @@ dialog .aviso { left: 50%; }
 
 .procurar { width: min(100% - 2rem, 36rem); margin-top: 12vh; }
 .procurar .folha { padding: 1rem; }
-.procurar input { font-size: 1.2rem; border-radius: 99px; padding-inline: 1.4rem; }
+.procurar input { font-size: var(--letra-maior); border-radius: 99px; padding-inline: 1.4rem; }
 .procurar ul { margin-top: .7rem; max-height: 50vh; overflow-y: auto; }
 .procurar li.nota { padding: 1rem 1.3rem; }
 .procurar li button { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 3.2rem; padding: .3rem 1.1rem .3rem .5rem; border: 0; border-radius: 1.1rem; background: none; text-align: left; }
@@ -46,8 +46,8 @@ dialog .aviso { left: 50%; }
     .aviso { left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom)); }
     dialog .aviso { bottom: calc(1.2rem + env(safe-area-inset-bottom)); }
     .doca { position: fixed; z-index: 20; left: 50%; bottom: calc(.8rem + env(safe-area-inset-bottom)); translate: -50%; display: flex; width: min(100% - 1.6rem, 27rem); padding: .35rem; border-radius: 99px; background: rgb(255 250 243 / .8); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); box-shadow: inset 0 1px #fff, 0 1rem 2.4rem -.9rem rgb(60 48 30 / .7); }
-    .doca > * { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 3rem; padding: 0 .5rem; border: 0; border-radius: 99px; background: none; font-weight: 600; font-size: .96rem; text-decoration: none; }
+    .doca > * { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 3rem; padding: 0 .5rem; border: 0; border-radius: 99px; background: none; font-weight: 600; font-size: var(--letra-menor); text-decoration: none; }
     .doca [aria-current] { background: var(--mata); color: #fff; }
-    .doca b { padding: .05rem .5rem; border-radius: 99px; background: var(--pessego); font-size: .82rem; }
+    .doca b { padding: .05rem .5rem; border-radius: 99px; background: var(--pessego); font-size: var(--letra-mini); }
     .procurar { margin: 0; max-height: none; border-radius: 0 0 2rem 2rem; }
 }

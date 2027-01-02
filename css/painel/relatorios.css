@@ -1,6 +1,6 @@
 /* Relatórios */
 .periodos { display: flex; padding: .3rem; border-radius: 99px; background: var(--papel); }
-.periodos button { min-height: 2.75rem; padding: 0 1.2rem; border: 0; border-radius: 99px; background: none; font-weight: 500; font-size: .98rem; white-space: nowrap; }
+.periodos button { min-height: 2.75rem; padding: 0 1.2rem; border: 0; border-radius: 99px; background: none; font-weight: 500; font-size: var(--letra-menor); white-space: nowrap; }
 .periodos [aria-pressed=true] { background: var(--verde); color: #fff; }
 .amostra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; margin-top: 1.4rem; padding: .8rem .8rem .8rem 1.5rem; border-radius: 1.7rem; background: #f6cdb9; }
 .amostra strong { font-weight: 600; }
@@ -8,15 +8,15 @@
 .numeros > div { padding: 1.5rem 1.6rem; border-radius: 1.9rem; background: var(--papel); box-shadow: var(--sombra); }
 .numeros > div:first-child { background: var(--mata) radial-gradient(22rem 14rem at 100% 0, #55704f, transparent 75%); color: #fff; }
 .numeros dt { font-weight: 500; }
-.numeros dd { margin: .5rem 0 .4rem; font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 600; letter-spacing: -.055em; line-height: 1.05; white-space: nowrap; }
-.numeros p { font-size: .94rem; line-height: 1.4; opacity: .78; }
+.numeros dd { margin: .5rem 0 .4rem; font-size: var(--letra-numero); font-weight: 600; letter-spacing: -.055em; line-height: 1.05; white-space: nowrap; }
+.numeros p { font-size: var(--letra-menor); line-height: 1.4; opacity: .78; }
 .paineis { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1rem; margin-top: 1rem; }
 .paineis section, .estoque { padding: 1.6rem; border-radius: 1.9rem; background: var(--papel); }
-.relatorios h2 { font-size: 1.35rem; letter-spacing: -.035em; }
+.relatorios h2 { font-size: var(--letra-maior); letter-spacing: -.035em; }
 /* Uma cor só: a altura já diz o valor. O mês atual fica mais escuro. */
 .meses ol { display: grid; grid-template-columns: repeat(6, 1fr); gap: .7rem; height: 15rem; margin-top: 1.2rem; }
-.meses li { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; font-size: .9rem; line-height: 1.2; }
-.meses b { margin-bottom: .35rem; font-weight: 600; font-size: .84rem; white-space: nowrap; }
+.meses li { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; font-size: var(--letra-menor); line-height: 1.2; }
+.meses b { margin-bottom: .35rem; font-weight: 600; font-size: var(--letra-mini); white-space: nowrap; }
 .meses i { flex: 0 1 auto; width: min(100%, 3.4rem); height: max(.2rem, var(--v) * 11.6rem); border-radius: .3rem .3rem 0 0; background: #a9b79f; transition: background .2s; }
 .meses li:hover i { background: var(--salvia); }
 .meses .atual i { background: var(--verde); }
@@ -31,15 +31,15 @@
 .lideres li + li, .receber li + li { border-top: 1px solid rgb(69 87 63 / .13); }
 .lideres img, .estoque img { flex: none; border-radius: .9rem; aspect-ratio: 1; object-fit: cover; }
 .lideres strong, .receber div, .estoque li > div { flex: 1; min-width: 0; }
-.lideres strong, .receber strong, .estoque strong { font-weight: 600; font-size: 1rem; line-height: 1.3; letter-spacing: -.015em; }
+.lideres strong, .receber strong, .estoque strong { font-weight: 600; font-size: var(--letra-texto); line-height: 1.3; letter-spacing: -.015em; }
 .relatorios .paineis .nota { margin-top: .8rem; }
-.relatorios small { display: block; color: var(--suave); font-size: .92rem; }
-.receber .botao { min-height: 2.75rem; padding-inline: 1.1rem; font-size: .95rem; }
+.relatorios small { display: block; color: var(--suave); font-size: var(--letra-menor); }
+.receber .botao { min-height: 2.75rem; padding-inline: 1.1rem; font-size: var(--letra-menor); }
 .estoque { margin-top: 1rem; }
 .estoque > p { margin-top: .3rem; color: var(--suave); }
 .estoque ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: .2rem 2.4rem; margin-top: .8rem; }
 .contador { display: flex; align-items: center; padding: .2rem; border-radius: 99px; background: var(--creme); }
-.contador button { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; font-size: 1.3rem; line-height: 1; }
+.contador button { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; font-size: var(--letra-maior); line-height: 1; }
 .contador button:hover:enabled { background: #fff; }
 .contador button:disabled { opacity: .35; cursor: default; }
 .contador b { min-width: 1.7rem; font-weight: 600; text-align: center; }
@@ -51,11 +51,11 @@
     .numeros { grid-template-columns: 1fr 1fr; gap: .7rem; }
     .numeros > div { padding: 1.2rem; border-radius: 1.6rem; }
     .numeros > div:first-child { grid-column: 1 / -1; }
-    .numeros > div:first-child dd { font-size: 2.6rem; }
-    .numeros dd { font-size: 1.6rem; }
+    .numeros > div:first-child dd { font-size: var(--letra-numero); }
+    .numeros dd { font-size: var(--letra-subtitulo); }
     .periodos { width: 100%; }
     .periodos button { flex: 1; padding: 0 .4rem; }
     .meses ol { gap: .35rem; }
-    .meses b { font-size: .74rem; }
+    .meses b { font-size: var(--letra-mini); }
     .paineis section, .estoque { padding: 1.3rem 1.1rem; }
 }

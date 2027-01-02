@@ -4,13 +4,14 @@
 :root {
     --creme: #f7efe4; --papel: #fffaf3; --areia: #ebdfcd; --verde: #45573f; --mata: #26352a; --salvia: #6c7f62; --pessego: #eeb09a; --brasa: #a8452c;
     --tinta: #24302a; --suave: #5b6759; --raio: 1.75rem; --sombra: 0 1.2rem 2.6rem -1.4rem rgb(60 48 30 / .45);
+    --letra-mini: .875rem; --letra-menor: .95rem; --letra-texto: 1.0625rem; --letra-maior: 1.25rem; --letra-subtitulo: 1.75rem; --letra-numero: clamp(1.9rem, 3vw, 2.7rem); --letra-titulo: clamp(2.4rem, 4.8vw, 4.2rem);
     color-scheme: light;
 }
 *, ::before, ::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--creme); color: var(--tinta); font: 400 1.0625rem/1.55 Montserrat, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body { margin: 0; background: var(--creme); color: var(--tinta); font: 400 var(--letra-texto)/1.55 Montserrat, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.02; letter-spacing: -.04em; text-wrap: balance; }
-h3 { font-size: 1.35rem; letter-spacing: -.025em; line-height: 1.2; }
+h3 { font-size: var(--letra-maior); letter-spacing: -.025em; line-height: 1.2; }
 p { margin: 0; text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 img, canvas, svg { display: block; max-width: 100%; }
@@ -37,14 +38,14 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 /* No toque, a área passa dos 44 px sem mudar o desenho */
 @media (pointer: coarse) { :is(.link, .abre, .nota a, small a, .rodape a)::after { content: ''; position: absolute; inset: 50% -.3rem auto; height: 2.75rem; translate: 0 -50%; } }
 .acoes { display: flex; flex-wrap: wrap; gap: .7rem; }
-.nota { color: var(--suave); font-size: .92rem; }
+.nota { color: var(--suave); font-size: var(--letra-menor); }
 
-.campo { display: grid; gap: .4rem; font-weight: 600; font-size: .98rem; }
-.campo small { color: var(--suave); font-weight: 400; font-size: .88rem; line-height: 1.4; }
-input:not([type=radio], [type=checkbox], [type=range], [type=file]), select, textarea { width: 100%; min-height: 3.1rem; padding: .75rem 1.05rem; border: 1.5px solid rgb(69 87 63 / .28); border-radius: 1.05rem; background: #fff; font-size: 1.0625rem; font-weight: 400; }
+.campo { display: grid; gap: .4rem; font-weight: 600; font-size: var(--letra-menor); }
+.campo small { color: var(--suave); font-weight: 400; font-size: var(--letra-mini); line-height: 1.4; }
+input:not([type=radio], [type=checkbox], [type=range], [type=file]), select, textarea { width: 100%; min-height: 3.1rem; padding: .75rem 1.05rem; border: 1.5px solid rgb(69 87 63 / .28); border-radius: 1.05rem; background: #fff; font-size: var(--letra-texto); font-weight: 400; }
 textarea { resize: vertical; line-height: 1.5; }
 input:focus, select:focus, textarea:focus { border-color: var(--verde); outline: 3px solid rgb(108 127 98 / .3); outline-offset: 0; }
-legend { padding: 0; margin-bottom: .5rem; font-weight: 600; font-size: .98rem; }
+legend { padding: 0; margin-bottom: .5rem; font-weight: 600; font-size: var(--letra-menor); }
 .escolha { display: flex; flex-wrap: wrap; gap: .5rem; }
 .escolha label, .cores label { position: relative; cursor: pointer; }
 .escolha input, .cores input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }

@@ -7,7 +7,7 @@
 .colunas a { display: block; width: fit-content; padding: .4rem 0; text-decoration: none; }
 .rodape a:hover { color: #fff; }
 .rodape :focus-visible { outline-color: var(--pessego); }
-.fim { margin-top: 3.6rem; padding-top: 1.4rem; border-top: 1px solid rgb(255 255 255 / .16); font-size: .94rem; }
+.fim { margin-top: 3.6rem; padding-top: 1.4rem; border-top: 1px solid rgb(255 255 255 / .16); font-size: var(--letra-menor); }
 @media (max-width: 820px) {
     .rodape { padding-top: 3.6rem; border-radius: 2.2rem 2.2rem 0 0; }
     .colunas { grid-template-columns: 1fr 1fr; gap: 2rem 1rem; margin-top: 2.4rem; }

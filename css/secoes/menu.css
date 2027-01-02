@@ -2,7 +2,7 @@
 .abrir-menu { display: none; }
 .menu { width: min(100% - 2rem, 30rem); }
 .menu .folha { padding: 1.6rem 1.6rem calc(1.6rem + env(safe-area-inset-bottom)); }
-.menu a:not(.botao) { display: block; padding: .5rem 0; font-size: 2rem; font-weight: 600; letter-spacing: -.045em; line-height: 1.2; text-decoration: none; }
+.menu a:not(.botao) { display: block; padding: .5rem 0; font-size: var(--letra-subtitulo); font-weight: 600; letter-spacing: -.045em; line-height: 1.2; text-decoration: none; }
 .menu .botao { margin-top: 1.2rem; width: 100%; }
 @media (max-width: 1000px) {
     .barra { display: flex; }
