@@ -5,8 +5,8 @@
 .amostra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; margin-top: 1.4rem; padding: .8rem .8rem .8rem 1.5rem; border-radius: var(--raio); background: #f6cdb9; }
 .amostra strong { font-weight: 600; }
 .numeros { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 1rem; margin: 1.4rem 0 0; }
-.numeros > div { padding: 1.5rem 1.6rem; border-radius: var(--raio); background: var(--papel); box-shadow: var(--sombra); }
-.numeros > div:first-child { background: var(--mata) radial-gradient(22rem 14rem at 100% 0, #55704f, transparent 75%); color: #fff; }
+.numeros > div { padding: 1.5rem 1.6rem; border-radius: var(--raio); background: var(--papel); }
+.numeros > div:first-child { background: var(--mata); color: #fff; }
 .numeros dt { font-weight: 500; }
 .numeros dd { margin: .5rem 0 .4rem; font-size: var(--letra-numero); font-weight: 600; letter-spacing: -.055em; line-height: 1.05; white-space: nowrap; }
 .numeros p { font-size: var(--letra-menor); line-height: 1.4; opacity: .78; }

@@ -12,7 +12,7 @@
 .folhinha b { font-size: var(--letra-numero); font-weight: 600; letter-spacing: -.06em; line-height: 1; }
 .perto .folhinha { background: #f6cdb9; }
 .passou .folhinha { background: var(--brasa); color: #fff; }
-.sem-data .folhinha { background: none; box-shadow: inset 0 0 0 2px rgb(69 87 63 / .22); color: var(--suave); }
+.sem-data .folhinha { background: none; box-shadow: var(--contorno); color: var(--suave); }
 .entrega { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: .7rem; padding: .3rem .4rem .3rem 0; }
 .entrega > div { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
 .entrega strong { display: block; font-size: var(--letra-maior); font-weight: 600; letter-spacing: -.025em; line-height: 1.25; }
@@ -38,13 +38,13 @@ em.atrasada { color: var(--brasa); }
 .modos { display: flex; padding: .25rem; border-radius: 99px; background: var(--areia); }
 .estudio .modos button { flex: 1; }
 .modos button { min-height: 2.6rem; padding: 0 1.1rem; border: 0; border-radius: 99px; background: none; font-weight: 500; }
-.modos [aria-pressed=true] { background: var(--papel); font-weight: 600; box-shadow: 0 .3rem .8rem -.4rem rgb(60 48 30 / .5); }
+.modos [aria-pressed=true] { background: var(--papel); font-weight: 600; box-shadow: none; }
 .pecas .faltas { margin: 0; }
 .arrumar { display: flex; gap: 1.4rem; margin-left: auto; }
 .tela.pecas { gap: 1.2rem; }
 .marcar { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; cursor: pointer; }
 .marcar input { width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--verde); cursor: pointer; }
-.pecas li:has(.marcar :checked) { box-shadow: inset 0 0 0 2.5px var(--verde), var(--sombra); }
+.pecas li:has(.marcar :checked) { box-shadow: inset 0 0 0 2.5px var(--verde); }
 .pecas .nada { padding: 2rem; }
 .em-grade { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1rem; }
 .em-grade li { position: relative; flex-direction: column; align-items: stretch; padding: .6rem; }
@@ -54,7 +54,7 @@ em.atrasada { color: var(--brasa); }
 .em-grade .marcar { position: absolute; z-index: 1; top: .9rem; left: .9rem; border-radius: 50%; background: rgb(255 250 243 / .9); }
 .em-grade .lado { justify-content: space-between; padding: 0 .4rem; }
 .em-grade .ordem { margin-right: -.6rem; }
-.lote { position: sticky; z-index: 10; bottom: 1.2rem; justify-self: center; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem; padding: .45rem .6rem .45rem 1.3rem; border-radius: var(--raio); background: var(--mata); color: #fff; box-shadow: 0 1.4rem 2.6rem -1rem rgb(20 30 20 / .8); animation: surgir .25s; }
+.lote { position: sticky; z-index: 10; bottom: 1.2rem; justify-self: center; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem; padding: .45rem .6rem .45rem 1.3rem; border-radius: var(--raio); background: var(--mata); color: #fff; box-shadow: var(--sombra-alta); animation: surgir .25s; }
 .lote b { margin-right: .5rem; font-weight: 600; white-space: nowrap; }
 .lote button, .lote select { width: auto; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 99px; background: none; color: #fff; font-weight: 500; font-size: var(--letra-texto); }
 .lote :is(button, select):hover { background: rgb(255 255 255 / .14); }
@@ -113,7 +113,7 @@ output strong { display: block; font-size: var(--letra-numero); font-weight: 600
 .finalizadas h2::first-letter { text-transform: uppercase; }
 .finalizadas h2 small { color: var(--suave); font-weight: 500; }
 .finalizadas ul { display: grid; gap: .6rem; margin-top: .8rem; }
-.finalizadas li { display: grid; grid-template-columns: minmax(0, 1fr) 11rem 16rem; align-items: center; gap: .5rem 1.2rem; padding: .8rem 1.2rem .8rem .8rem; border-radius: var(--raio); background: var(--papel); box-shadow: var(--sombra); }
+.finalizadas li { display: grid; grid-template-columns: minmax(0, 1fr) 11rem 16rem; align-items: center; gap: .5rem 1.2rem; padding: .8rem 1.2rem .8rem .8rem; border-radius: var(--raio); background: var(--papel); }
 .finalizadas .abrir img { width: 3.5rem; border-radius: var(--raio-menor); }
 .finalizadas .abrir small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .finalizadas li > p { display: grid; line-height: 1.35; }
@@ -129,7 +129,7 @@ output strong { display: block; font-size: var(--letra-numero); font-weight: 600
 /* Divulgar */
 .estudio { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
 .arte { position: sticky; top: 1rem; margin: 0; display: grid; place-items: center; min-height: 20rem; padding: 1.6rem; border-radius: var(--raio-maior); background: #dfe6d6; }
-.arte canvas { width: auto; max-width: 100%; max-height: calc(100vh - 7rem); border-radius: var(--raio-menor); box-shadow: 0 2rem 3rem -1.8rem rgb(40 50 30 / .7); }
+.arte canvas { width: auto; max-width: 100%; max-height: calc(100vh - 7rem); border-radius: var(--raio-menor); box-shadow: var(--sombra-alta); }
 .tiras { display: flex; flex-wrap: wrap; gap: .5rem; }
 .tiras label { position: relative; cursor: pointer; }
 .tiras input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }

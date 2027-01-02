@@ -12,7 +12,7 @@ h2 { font-size: var(--letra-subtitulo); }
 .faltas button { min-height: 2.6rem; padding: 0 1.1rem; border: 0; border-radius: 99px; background: #f6cdb9; font-weight: 500; font-size: var(--letra-menor); }
 .faltas [aria-pressed=true] { background: var(--mata); color: #fff; }
 .pecas { display: grid; gap: .6rem; }
-.pecas li { display: flex; align-items: center; gap: .8rem; padding: .6rem 1.1rem .6rem .6rem; border-radius: var(--raio); background: var(--papel); box-shadow: var(--sombra); }
+.pecas li { display: flex; align-items: center; gap: .8rem; padding: .6rem 1.1rem .6rem .6rem; border-radius: var(--raio); background: var(--papel); }
 .abrir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 1rem; padding: 0; border: 0; border-radius: var(--raio-menor); background: none; text-align: left; }
 .abrir img { flex: none; width: 5.2rem; aspect-ratio: 1; object-fit: cover; border-radius: var(--raio-menor); background: var(--areia); transition: filter .2s, opacity .2s; }
 .abrir span { display: grid; min-width: 0; }
@@ -30,7 +30,7 @@ h2 { font-size: var(--letra-subtitulo); }
 /* Chave de ligar e desligar */
 .chave { display: inline-flex; align-items: center; gap: .7rem; min-height: 2.75rem; cursor: pointer; font-weight: 500; }
 .chave input { appearance: none; position: relative; flex: none; width: 3.1rem; height: 1.8rem; margin: 0; border-radius: 99px; background: #c9bfae; cursor: pointer; transition: background .2s; }
-.chave input::before { content: ''; position: absolute; inset: .2rem auto .2rem .2rem; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: translate .2s; }
+.chave input::before { content: ''; position: absolute; inset: .2rem auto .2rem .2rem; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: none; transition: translate .2s; }
 .chave input:checked { background: var(--verde); }
 .chave input:checked::before { translate: 1.3rem; }
 
