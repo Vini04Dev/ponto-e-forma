@@ -1,0 +1,63 @@
+/* Um padrão só: texto no meio exato de tudo que se toca, com a mesma altura */
+:is(.botao, .abrir-busca, .lateral nav a, .doca > *, .faltas button, .modos button, .etapas-abas button, .usar, .escolha span, .lote button) { display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
+.etapas-abas button { gap: .4rem; }
+/* No menu lateral, tudo começa na mesma linha da esquerda */
+:is(.abrir-busca, .lateral nav a) { position: relative; display: flex; justify-content: flex-start; padding-inline: 1.2rem 3rem; text-align: left; }
+:is(.abrir-busca kbd, .lateral nav b) { position: absolute; right: .55rem; top: 50%; translate: 0 -50%; }
+.lateral nav b { display: grid; place-items: center; min-height: 1.8rem; padding: 0 .5rem; line-height: 1; }
+.situacao { justify-items: center; text-align: center; }
+.situacao .botao { width: 100%; }
+:is(.ferramentas input, .ferramentas select, .modos, .faltas button, .usar) { min-height: 3.1rem; }
+.modos button { min-height: 2.6rem; }
+.faltas button, .usar { min-height: 2.75rem; }
+/* A lista de opções ganha a mesma seta em todo navegador */
+select { appearance: none; -webkit-appearance: none; padding-right: 2.8rem !important; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.500 1.500 4.500 4.500 4.500-4.500' fill='none' stroke='%2345573f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 1.1rem center / .75rem no-repeat; text-overflow: ellipsis; }
+.ferramentas select { padding-left: 2.8rem !important; text-align: center; text-align-last: center; }
+/* A lista aberta também segue o painel, onde o navegador deixa. Nos outros, vale a do sistema. */
+@supports (appearance: base-select) {
+    select, ::picker(select) { appearance: base-select; }
+    select { align-items: center; overflow: clip; overflow-clip-margin: content-box; white-space: nowrap; }
+    select::picker-icon { display: none; }
+    ::picker(select) { margin-block: .4rem; padding: .4rem; border: 0; border-radius: 1.4rem; background: var(--papel); box-shadow: 0 0 0 1px rgb(69 87 63 / .12), 0 1.6rem 3rem -1.2rem rgb(60 48 30 / .5); }
+    option { justify-content: center; min-height: 2.75rem; padding: .5rem 1.2rem; border-radius: 1.05rem; color: var(--tinta); font-weight: 500; text-align: center; }
+    option::checkmark { display: none; }
+    option:is(:hover, :focus) { background: #dfe6d6; outline: 0; }
+    option:checked { background: var(--verde); color: #fff; }
+    .ferramentas select { justify-content: center; }
+}
+.lote select { padding-right: 2rem !important; background: none; }
+.quadro-etapas h2, .quadro-etapas section > .nota { text-align: center; }
+.quadro-etapas li > p, .quadro-etapas li > div { justify-content: center; text-align: center; }
+.quadro-etapas li > p { gap: 0 1rem; }
+.pilha button { display: flex; align-items: center; }
+.chave { line-height: 1.2; }
+.tabela .com-unidade input { text-align: center; padding-inline: .8rem !important; }
+.arte { place-content: center; }
+
+/* Publicar e encomenda */
+.tela.publicar { gap: 1.4rem; }
+.tela.publicar > * { max-width: 40rem; }
+.publicar .acoes { align-items: center; }
+.publicar .acoes .link { padding-inline: .8rem; }
+.demo { margin-top: 2rem; padding: 1rem 1.3rem; border-radius: 1.3rem; background: #dfe6d6; color: #46543f; }
+.demo .link { padding: .2rem 0; font-size: inherit; }
+.colar p { min-height: 2.4rem; margin-top: .4rem; font-weight: 500; font-size: .95rem; line-height: 1.4; }
+.lido { border-color: var(--verde) !important; background: #eef3e8 !important; }
+.encomenda .acoes .botao { flex: 1; }
+@media (max-width: 760px) { .ferramentas select { padding-inline: 1rem 1.9rem !important; background-position: right .8rem center; } }
+
+/* Passagens de uma tela para outra */
+.abre { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; text-decoration: underline transparent; text-underline-offset: .22em; transition: text-decoration-color .2s; }
+.abre:hover, .abre:focus-visible { text-decoration-color: currentcolor; }
+.aviso :is(a, button) { margin-left: .5rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; font-weight: 600; text-underline-offset: .22em; }
+.frases a { color: inherit; text-decoration-color: rgb(69 87 63 / .4); text-underline-offset: .22em; }
+.linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem 1.4rem; }
+.com-link { display: grid; justify-items: start; }
+.com-link .campo { width: 100%; }
+.com-link .link { padding: .5rem 0 0; font-size: .95rem; }
+.colar .link { padding: .2rem 0; font-size: inherit; }
+.da-peca { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: 0 .9rem; margin: .9rem 0 1.1rem; }
+.da-peca img { grid-row: span 2; border-radius: .8rem; aspect-ratio: 1; object-fit: cover; }
+.da-peca strong { font-weight: 600; line-height: 1.25; }
+.da-peca .link { justify-self: start; padding: .15rem 0; font-size: .95rem; }
+.calculadora output .botao { width: 100%; margin-top: 1rem; }

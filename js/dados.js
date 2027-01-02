@@ -25,38 +25,37 @@ const no = async (loja, modo, fazer) => {
     });
 };
 
-// Entre publicar e o site atualizar passa cerca de um minuto. Nesse meio tempo este
-// aparelho usa o que acabou de enviar, com as fotos que ainda tem guardadas.
-const ESPERA = 10 * 60 * 1000;
-let recentes = {};
-
-/** O catálogo que está no ar. */
+/** O catálogo no ar: o que foi publicado neste aparelho ou, sem isso, o do site. */
 export async function lerPublicado() {
-    const [r, enviado] = await Promise.all([fetch(ARQUIVO, { cache: 'no-cache' }), no('geral', 'readonly', (l) => l.get('enviado')).catch(() => undefined)]);
+    const [r, daqui] = await Promise.all([fetch(ARQUIVO, { cache: 'no-cache' }), no('geral', 'readonly', (l) => l.get('publicado')).catch(() => undefined)]);
     if (!r.ok) throw new Error('Não deu para carregar o catálogo.');
     const noAr = await r.json();
-    if (!enviado) return noAr;
-    if (enviado.dados.versao > noAr.versao && Date.now() - enviado.quando < ESPERA) {
-        recentes = enviado.fotos;
-        return enviado.dados;
-    }
-    await no('geral', 'readwrite', (l) => l.delete('enviado')).catch(() => {});
-    return noAr;
+    return daqui?.versao > noAr.versao ? daqui : noAr;
 }
-
-/** Guarda o que acabou de ser publicado. `fotos` liga o caminho no site à foto deste aparelho. */
-export async function gravarEnviado(dados, fotos) {
-    recentes = { ...recentes, ...fotos };
-    await no('geral', 'readwrite', (l) => l.put({ dados, fotos: recentes, quando: Date.now() }, 'enviado'));
+/** Demonstração: publicar vale só neste navegador. Um servidor entraria aqui. */
+export async function publicar(dados) {
+    const novos = { ...structuredClone(dados), versao: new Date().toISOString() };
+    await no('geral', 'readwrite', (l) => l.put(novos, 'publicado'));
+    await apagarRascunho();
+    return novos;
+}
+/** Volta ao catálogo original, com as fotos deste aparelho descartadas. */
+export async function voltarAoOriginal() {
+    await no('geral', 'readwrite', (l) => {
+        l.delete('publicado');
+        return l.delete('rascunho');
+    });
+    await no('fotos', 'readwrite', (l) => l.clear());
 }
 
 /** Mudanças deste aparelho ainda não publicadas: { base, dados }, ou nada. */
 export const lerRascunho = () => no('geral', 'readonly', (l) => l.get('rascunho')).catch(() => undefined);
 export const gravarRascunho = (rascunho) => no('geral', 'readwrite', (l) => l.put(rascunho, 'rascunho'));
-export const apagarRascunho = async () => {
-    await no('geral', 'readwrite', (l) => l.delete('rascunho'));
-    if (!(await no('geral', 'readonly', (l) => l.get('enviado')))) await no('fotos', 'readwrite', (l) => l.clear());
-};
+export const apagarRascunho = () => no('geral', 'readwrite', (l) => l.delete('rascunho'));
+
+/** Encomendas e contas de custo: só neste aparelho. */
+export const lerCaderno = (nome, padrao) => no('geral', 'readonly', (l) => l.get(`caderno-${nome}`)).then((v) => v ?? padrao, () => padrao);
+export const gravarCaderno = (nome, valor) => no('geral', 'readwrite', (l) => l.put(valor, `caderno-${nome}`));
 
 export const lerFoto = (ref) => no('fotos', 'readonly', (l) => l.get(ref));
 /** Guarda a foto como bytes: o Safari antigo perde Blob no IndexedDB. */
@@ -70,7 +69,6 @@ export async function guardarFoto(blob) {
 const enderecos = new Map();
 /** Endereço que um <img> entende, venha a foto do site ou deste aparelho. */
 export async function enderecoDaFoto(ref) {
-    ref = recentes[ref] ?? ref;
     if (!ref?.startsWith('local:')) return ref;
     if (!enderecos.has(ref)) {
         const f = await lerFoto(ref);

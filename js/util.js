@@ -48,15 +48,24 @@ export const whats = (numero, mensagem) => `https://wa.me/${numero.replace(/\D/g
 /** Só aceita endereço https, para um link cadastrado nunca virar script. */
 export const linkSeguro = (url) => (/^https:\/\//.test(url ?? '') ? url : '');
 
-/** Mostra uma mensagem rápida no rodapé por alguns segundos. */
-export function avisar(mensagem, erro = false) {
-    const el = $('#aviso');
-    el.textContent = mensagem;
+/** Mostra uma mensagem rápida no rodapé por alguns segundos. `seguir` é [texto, endereço] do próximo passo. */
+export function avisar(mensagem, erro = false, seguir) {
+    // Guardado aqui porque o diálogo onde ele apareceu pode ser redesenhado e levar o elemento junto.
+    const el = (avisar.el ??= $('#aviso'));
+    // Com um diálogo aberto, o link levaria para uma tela que está atrás dele.
+    const link = seguir && !$('dialog[open]');
+    const fazer = link && typeof seguir[1] === 'function' && seguir[1];
+    el.innerHTML = html`${mensagem}${link && (fazer ? html` <button type="button">${seguir[0]}</button>` : html` <a href="${seguir[1]}">${seguir[0]}</a>`)}`;
+    el.onclick = (e) => {
+        if (!e.target.closest('a, button')) return;
+        el.classList.remove('visivel');
+        if (fazer) fazer();
+    };
     el.className = erro ? 'aviso visivel erro' : 'aviso visivel';
     // Um diálogo aberto fica acima de tudo, então o aviso precisa entrar nele.
     ($$('dialog[open]').at(-1) ?? document.body).append(el);
     clearTimeout(avisar.relogio);
-    avisar.relogio = setTimeout(() => el.classList.remove('visivel'), 4000);
+    avisar.relogio = setTimeout(() => el.classList.remove('visivel'), link ? 7000 : 4000);
 }
 
 /** Clicar fora ou no botão de fechar encerra o diálogo. */

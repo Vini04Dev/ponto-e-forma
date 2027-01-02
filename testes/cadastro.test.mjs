@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { escreverLegenda, lerLegenda } from '../js/legenda.js';
-import { Conflito, publicar, repositorioDaqui } from '../js/publicar.js';
 import { medirLuz, tabelas } from '../js/foto.js';
 import { lerPreco } from '../js/util.js';
 
@@ -50,60 +49,3 @@ test('foto escura clareia sem estourar', () => {
     assert.equal(tabelas(medirLuz(p), { melhorar: false, claro: 0, fundo: 0 })[0][110], 110);
 });
 
-test('repositório pelo endereço', () => {
-    assert.equal(repositorioDaqui({ hostname: 'loja.github.io', pathname: '/catalogo/painel.html' }), 'loja/catalogo');
-});
-
-/** GitHub de mentira: guarda o que foi pedido e responde como a API. */
-function github({ versao = 'v1', fotos = [], aoAtualizar = 200 } = {}) {
-    const pedidos = [];
-    globalThis.fetch = async (url, { method, body, headers }) => {
-        const caminho = url.replace(/^.*?\/repos\/a\/b/, '');
-        pedidos.push({ method, caminho, corpo: body && JSON.parse(body), headers });
-        const noAr = Buffer.from(JSON.stringify({ versao, produtos: [{ fotos }] })).toString('base64');
-        const [status, r] =
-            method === 'PATCH'
-                ? [aoAtualizar, {}]
-                : caminho === ''
-                  ? [200, { default_branch: 'main', permissions: { push: true } }]
-                  : caminho.startsWith('/git/ref/')
-                    ? [200, { object: { sha: 'ponta' } }]
-                    : caminho.startsWith('/git/commits/')
-                      ? [200, { tree: { sha: 'arvore' } }]
-                      : caminho.startsWith('/contents/')
-                        ? [200, { content: noAr }]
-                        : [201, { sha: `sha${pedidos.length}` }];
-        return { ok: status < 300, status, json: async () => r };
-    };
-    return pedidos;
-}
-const dados = () => ({ versao: 'v1', produtos: [{ id: 'vaso', nome: 'Vaso é ótimo', fotos: ['local:12345678-aaaa', 'catalogo/fotos/fica.webp'] }] });
-const base = { repo: 'a/b', chave: 'k', versaoBase: 'v1', lerFoto: async () => ({ bytes: new Uint8Array([255, 216, 0]).buffer }) };
-
-test('publica tudo num commit só', async () => {
-    const pedidos = github({ fotos: ['catalogo/fotos/fica.webp', 'catalogo/fotos/sai.webp'] });
-    const r = await publicar({ ...base, dados: dados() });
-    assert.deepEqual(r.produtos[0].fotos, ['catalogo/fotos/vaso-12345678.jpg', 'catalogo/fotos/fica.webp']);
-    const { corpo } = pedidos.find((p) => p.caminho === '/git/trees');
-    assert.equal(corpo.base_tree, 'arvore');
-    assert.deepEqual(corpo.tree.filter((i) => i.sha === null).map((i) => i.path), ['catalogo/fotos/sai.webp']);
-    assert.equal(JSON.parse(corpo.tree.at(-1).content).produtos[0].nome, 'Vaso é ótimo');
-    assert.equal(pedidos.at(-1).corpo.force, false);
-    assert.equal(pedidos.filter((p) => p.caminho === '/git/commits').length, 1);
-});
-
-test('não passa por cima de outro aparelho', async () => {
-    let pedidos = github({ versao: 'v2' });
-    await assert.rejects(publicar({ ...base, dados: dados() }), Conflito);
-    assert.ok(pedidos.every((p) => p.method === 'GET'));
-    pedidos = github({ versao: 'v2' });
-    await publicar({ ...base, dados: dados(), porCima: true });
-    assert.equal(pedidos.at(-1).method, 'PATCH');
-    github({ aoAtualizar: 422 });
-    await assert.rejects(publicar({ ...base, dados: dados() }), Conflito);
-});
-
-test('chave errada explica o que fazer', async () => {
-    globalThis.fetch = async () => ({ ok: false, status: 401, json: async () => ({}) });
-    await assert.rejects(publicar({ ...base, dados: dados() }), /chave não foi aceita/);
-});
