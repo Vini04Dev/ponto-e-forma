@@ -31,6 +31,9 @@ async function desenhar(trocou = false) {
     await TELAS[nome].abrir(raiz, trocou || ['divulgar', 'precos'].includes(nome) ? detalhe : undefined);
     if (minha !== vez) return;
     main.replaceChildren(raiz);
+    // No celular a fileira de etapas rola para o lado: a escolhida fica à vista.
+    const aba = $('.etapas-abas [aria-pressed=true]', raiz);
+    if (aba) aba.parentElement.scrollLeft = aba.offsetLeft - (aba.parentElement.clientWidth - aba.offsetWidth) / 2;
     for (const a of $$('.lateral nav a, .doca a')) a.hash === `#${nome}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     contar();
 }
