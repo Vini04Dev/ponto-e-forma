@@ -39,6 +39,7 @@ em.atrasada { color: var(--brasa); }
 .modos button { min-height: 2.6rem; padding: 0 1.1rem; border: 0; border-radius: 99px; background: none; font-weight: 500; }
 .modos [aria-pressed=true] { background: var(--papel); font-weight: 600; box-shadow: 0 .3rem .8rem -.4rem rgb(60 48 30 / .5); }
 .pecas .faltas { margin: 0; }
+.arrumar { display: flex; gap: 1.4rem; margin-left: auto; }
 .tela.pecas { gap: 1.2rem; }
 .marcar { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; cursor: pointer; }
 .marcar input { width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--verde); cursor: pointer; }
@@ -160,11 +161,11 @@ output strong { display: block; font-size: 3.2rem; font-weight: 600; letter-spac
     .ferramentas select { width: 100%; }
     .cabeca .acoes { width: 100%; }
     .cabeca .acoes .botao { flex: 1 1 auto; padding-inline: 1rem; }
-    .pecas:not(.em-grade) > li { display: grid; grid-template-columns: auto minmax(0, 1fr); }
-    .pecas:not(.em-grade) .lado { grid-column: 2; }
+    .pecas:not(.em-grade) > li { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .pecas:not(.em-grade) > li:has(.marcar) { grid-template-columns: auto minmax(0, 1fr); }
+    .pecas:not(.em-grade) .lado { grid-column: -2; padding-left: 6.2rem; }
     .em-grade { grid-template-columns: 1fr 1fr; gap: .7rem; }
     .em-grade .abrir { flex-basis: auto; }
-    .em-grade .ordem { display: none; }
     .lote { bottom: calc(5.4rem + env(safe-area-inset-bottom)); padding: .6rem; }
     .lote b { width: 100%; margin: 0; text-align: center; }
     .lote button, .lote select { padding-inline: .7rem; }

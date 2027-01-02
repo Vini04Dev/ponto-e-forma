@@ -18,6 +18,8 @@ let falta = '';
 let categoria = '';
 let modo = guardado.ler('painel-modo', 'lista');
 const marcadas = new Set();
+/** O que se está fazendo com a lista: nada, "marcar" várias ou "ordem". */
+let fazendo = '';
 
 /** `pedida` vem do endereço: uma falta, "categoria/Natal", "ficha/id-da-peca" ou "nova". */
 export function abrir(raiz, pedida) {
@@ -34,7 +36,7 @@ export function abrir(raiz, pedida) {
             <label><span class="escondido">Categoria</span><select id="categoria"><option value="">Todas as categorias</option>${categorias.map((c) => html`<option ${c === categoria && 'selected'}>${c}</option>`)}</select></label>
             <div class="modos" role="group" aria-label="Como mostrar">${['lista', 'grade'].map((m) => html`<button type="button" data-modo="${m}" aria-pressed="${m === modo}">${m === 'lista' ? 'Lista' : 'Grade'}</button>`)}</div>
         </div>
-        <div class="faltas" role="group" aria-label="O que falta"></div>
+        <div class="linha"><div class="faltas" role="group" aria-label="O que falta"></div><div class="arrumar" role="group" aria-label="Arrumar a lista"></div></div>
         <ul></ul>
         <div class="lote" role="group" aria-label="Mudar as peças marcadas" hidden></div>
         <input id="muitas" type="file" accept="image/*" multiple hidden>`;
@@ -53,20 +55,22 @@ export function abrir(raiz, pedida) {
         const { produtos } = estado.dados;
         const lista = vistas();
         const inteira = lista.length === produtos.length;
+        if (!inteira && fazendo === 'ordem') fazendo = '';
         $('.faltas', raiz).innerHTML = html`${Object.entries(FALTAS).map(([k, [nome, teste]]) => {
             const n = produtos.filter(teste).length;
             return (n > 0 || falta === k) && html`<button type="button" data-falta="${k}" aria-pressed="${falta === k}">${n} ${nome}</button>`;
         })}`;
+        $('.arrumar', raiz).innerHTML = html`${[['marcar', 'Selecionar'], ['ordem', 'Ordenar']].map(([k, nome]) => (!fazendo || fazendo === k) && produtos.length > 1 && html`<button class="link" type="button" data-fazer="${k}">${fazendo === k ? 'Concluir' : nome}</button>`)}`;
         const ul = $('ul', raiz);
         ul.className = modo === 'grade' ? 'pecas em-grade' : 'pecas';
         ul.innerHTML = lista.length
             ? html`${lista.map(
                   (p) => html`<li class="${!p.visivel && 'fora'}">
-                    <label class="marcar"><input type="checkbox" data-marca="${p.id}" ${marcadas.has(p.id) && 'checked'} aria-label="Marcar ${p.nome}"></label>
+                    ${fazendo === 'marcar' && html`<label class="marcar"><input type="checkbox" data-marca="${p.id}" ${marcadas.has(p.id) && 'checked'} aria-label="Marcar ${p.nome}"></label>`}
                     <button class="abrir" type="button" data-editar="${p.id}"><img data-ref="${p.fotos[0] ?? 'img/sem-foto.svg'}" width="84" height="84" alt=""><span><strong>${p.nome}</strong><small>${p.categoria || 'Sem categoria'}</small><small>${precoDe(p)}</small></span></button>
                     <div class="lado">
                         <label class="chave"><input type="checkbox" data-visivel="${p.id}" ${p.visivel && 'checked'}><span>No site</span></label>
-                        ${inteira && html`<span class="ordem"><button type="button" data-sobe="${p.id}" aria-label="Subir ${p.nome}" ${p === produtos[0] && 'disabled'}></button><button type="button" data-desce="${p.id}" aria-label="Descer ${p.nome}" ${p === produtos.at(-1) && 'disabled'}></button></span>`}
+                        ${fazendo === 'ordem' && inteira && html`<span class="ordem"><button type="button" data-sobe="${p.id}" aria-label="Subir ${p.nome}" ${p === produtos[0] && 'disabled'}></button><button type="button" data-desce="${p.id}" aria-label="Descer ${p.nome}" ${p === produtos.at(-1) && 'disabled'}></button></span>`}
                     </div>
                 </li>`,
               )}`
@@ -145,6 +149,18 @@ export function abrir(raiz, pedida) {
             guardado.gravar('painel-modo', modo);
             for (const o of $$('[data-modo]', raiz)) o.setAttribute('aria-pressed', o === b);
             desenhar();
+        }
+        if (d.fazer) {
+            fazendo = fazendo ? '' : d.fazer;
+            marcadas.clear();
+            // A ordem é a do catálogo inteiro: com filtro não dá para saber entre quais peças ela fica.
+            if (fazendo === 'ordem') {
+                [busca, falta, categoria] = ['', '', ''];
+                $('#busca', raiz).value = '';
+                $('#categoria', raiz).value = '';
+            }
+            desenhar();
+            $(`[data-fazer="${d.fazer}"]`, raiz).focus();
         }
         if (d.sobe) mudarOrdem(d.sobe, -1, 'sobe');
         if (d.desce) mudarOrdem(d.desce, 1, 'desce');
