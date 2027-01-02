@@ -96,12 +96,11 @@ main > section { padding-inline: max(1.25rem, (100vw - 80rem) / 2); }
 /* Como pedir */
 .como { padding-block: 7rem; }
 .como ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin-top: 2.6rem; }
-.como li { --fundo: #f6cdb9; padding: .7rem .7rem 2rem; border-radius: 2.4rem; background: var(--fundo); }
+.como li { --fundo: #f6cdb9; padding: 0 0 2rem; border-radius: 2.4rem; overflow: hidden; background: var(--fundo); }
 .como li:nth-child(2) { --fundo: #dbe3d1; }
 .como li:nth-child(3) { --fundo: var(--verde); color: #fff; }
-.como li > div { position: relative; height: 18.5rem; margin-bottom: 1.6rem; border-radius: 1.9rem; background: rgb(255 250 243 / .5); overflow: hidden; font-size: .98rem; line-height: 1.4; }
-.como li:nth-child(3) > div { background: rgb(255 250 243 / .1); }
-.como li > :is(h3, p) { padding-inline: 1.2rem; }
+.como li > div { position: relative; height: 18.5rem; margin-bottom: 1rem; font-size: .98rem; line-height: 1.4; }
+.como li > :is(h3, p) { padding-inline: 1.6rem; }
 /* 1: três peças do catálogo e a lista */
 .cena-lista img { position: absolute; top: 1.7rem; left: 50%; width: 10rem; border-radius: 1.3rem; box-shadow: 0 1rem 1.6rem -1rem rgb(60 48 30 / .6); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
 .cena-lista img:nth-child(1) { transform: translate(-88%, 1.1rem) rotate(-9deg); }
