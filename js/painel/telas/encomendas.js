@@ -7,6 +7,7 @@ import { abrirEditor } from '../editor.js';
 import { mostrarFotos, perguntar } from '../comum.js';
 
 let etapaVista = 0;
+const devendo = (e) => !e.pago && e.valor > 0;
 const ficha = $('#encomenda');
 prepararDialogo(ficha);
 
@@ -36,8 +37,8 @@ export async function abrir(raiz, detalhe) {
                 const p = achar(e.peca);
                 return html`<li draggable="true" data-id="${e.id}">
                     <button class="abrir" type="button" data-abrir="${e.id}">${p && html`<img data-ref="${p.fotos[0] ?? 'img/sem-foto.svg'}" width="56" height="56" alt="">`}<span><strong>${e.cliente || 'Sem nome'}</strong><small>${e.pedido}</small></span></button>
-                    <p>${e.valor > 0 && html`<b>${real(e.valor)}</b>`}${e.prazo && i < 3 && html`<em class="${diasAte(e.prazo) < 0 && 'atrasada'}">${dizerPrazo(e.prazo)}</em>`}</p>
-                    <div>${e.telefone && html`<a class="link" href="${whats(e.telefone, recado(e))}" target="_blank" rel="noopener">Avisar</a>`}${i < 3 && html`<button class="link" type="button" data-avanca="${e.id}">${['Começar a imprimir', 'Ficou pronta', 'Entreguei'][i]}</button>`}</div>
+                    <p>${e.valor > 0 && html`<b>${real(e.valor)}</b>`}${e.prazo && i < 3 && html`<em class="${diasAte(e.prazo) < 0 && 'atrasada'}">${dizerPrazo(e.prazo)}</em>`}${i === ENTREGUE && devendo(e) && html`<em class="atrasada">Falta receber</em>`}</p>
+                    <div>${e.telefone && html`<a class="link" href="${whats(e.telefone, recado(e))}" target="_blank" rel="noopener">Avisar</a>`}${i < 3 && html`<button class="link" type="button" data-avanca="${e.id}">${['Começar a imprimir', 'Ficou pronta', 'Entreguei'][i]}</button>`}${i === ENTREGUE && devendo(e) && html`<button class="link" type="button" data-recebi="${e.id}">Recebi</button>`}</div>
                 </li>`;
             })}</ul>${!de(i).length && html`<p class="nota">Nada aqui.</p>`}</section>`,
         )}</div>`;
@@ -158,7 +159,7 @@ export async function abrir(raiz, detalhe) {
         mudarEtapa(e, etapa);
         guardar();
         const quem = e.cliente || 'Encomenda';
-        if (etapa === 3) avisar(`${quem}: entregue.${e.pago || !e.valor ? '' : ' Falta receber.'}`, false, ['Ver relatórios', '#relatorios']);
+        if (etapa === 3) avisar(`${quem}: entregue.${devendo(e) ? ' Falta receber.' : ''}`, false, ['Ver relatórios', '#relatorios']);
         else avisar(`${quem}: ${ETAPAS[etapa].toLowerCase()}.`);
     };
     raiz.addEventListener('click', (ev) => {
@@ -167,6 +168,11 @@ export async function abrir(raiz, detalhe) {
         if (b.id === 'anotar') abrirFicha();
         if (b.dataset.abrir) abrirFicha(lista.find((e) => e.id === b.dataset.abrir));
         if (b.dataset.avanca) mover(b.dataset.avanca, lista.find((e) => e.id === b.dataset.avanca).etapa + 1);
+        if (b.dataset.recebi) {
+            lista.find((e) => e.id === b.dataset.recebi).pago = true;
+            guardar();
+            avisar('Pagamento anotado.');
+        }
         if (b.dataset.ver) {
             etapaVista = Number(b.dataset.ver);
             $('.quadro-etapas', raiz).dataset.vista = etapaVista;
