@@ -4,7 +4,7 @@ import { gravarCaderno, lerCaderno } from '../../dados.js';
 import { diasAte, dizerPrazo, ENTREGUE, ETAPAS, FINALIZADA, lerPedido, mudarEtapa, recado } from '../../encomendas.js';
 import { achar, estado, redesenhar, soATela } from '../estado.js';
 import { abrirEditor } from '../editor.js';
-import { mostrarFotos, perguntar } from '../comum.js';
+import { mostrarFotos, perguntar, vazio } from '../comum.js';
 
 let etapaVista = 0;
 /** O endereço da lista de finalizadas. */
@@ -31,13 +31,14 @@ export async function abrir(raiz, detalhe) {
     };
     const de = (n) => lista.filter((e) => e.etapa === n).sort((a, b) => (a.prazo || '9').localeCompare(b.prazo || '9'));
     const finalizadas = lista.filter((e) => e.etapa === FINALIZADA).sort(maisNova);
+    const noQuadro = lista.length > finalizadas.length;
     const exibir = location.hash === `#${LISTA}`;
     const aberto = lista.filter((e) => e.etapa < ENTREGUE).reduce((s, e) => s + (e.valor ?? 0), 0);
 
     raiz.innerHTML = html`
-        <div class="cabeca"><h1>Encomendas</h1><p class="acoes"><a class="botao claro" ${!exibir && html`data-etapa="${FINALIZADA}"`} href="#${exibir ? 'encomendas' : LISTA}">${exibir ? 'Voltar ao quadro' : html`Exibir finalizadas${finalizadas.length > 0 && html` <b>${finalizadas.length}</b>`}`}</a><button class="botao" type="button" id="anotar">Nova encomenda</button></p></div>
+        <div class="cabeca"><h1>Encomendas</h1><p class="acoes"><a class="botao claro" ${!exibir && html`data-etapa="${FINALIZADA}"`} href="#${exibir ? 'encomendas' : LISTA}">${exibir ? 'Voltar ao quadro' : html`Exibir finalizadas${finalizadas.length > 0 && html` <b>${finalizadas.length}</b>`}`}</a>${(exibir || noQuadro) && html`<button class="botao" type="button" id="anotar">Nova encomenda</button>`}</p></div>
         <p class="nota">${aberto > 0 && html`<strong>${real(aberto)} em aberto.</strong> `}Os dados dos clientes ficam só neste aparelho. <a href="#relatorios">Ver relatórios</a></p>
-        ${exibir ? listaFinalizadas() : quadro()}`;
+        ${exibir ? listaFinalizadas() : noQuadro ? quadro() : vazio('Nenhuma encomenda em andamento', 'Cole a mensagem do cliente e os campos se preenchem sozinhos.', html`<button class="botao" type="button" id="anotar">Nova encomenda</button>`)}`;
 
     function quadro() {
         return html`<div class="etapas-abas" role="group" aria-label="Etapa">${ETAPAS.slice(0, FINALIZADA).map((n, i) => html`<button type="button" data-ver="${i}" aria-pressed="${i === etapaVista}">${n} <b>${de(i).length}</b></button>`)}</div>

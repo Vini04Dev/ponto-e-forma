@@ -12,12 +12,11 @@ export function abrir(raiz, pedida) {
     raiz.innerHTML = html`
         <h1>Loja</h1>
         <div class="lado-a-lado"><section><h2>Contatos</h2>
-            <form id="loja" class="campos">
+            <form id="loja" class="campos" novalidate>
                 <label class="campo">WhatsApp dos pedidos<input name="whatsapp" inputmode="tel" value="${numero}" required></label>
                 <label class="campo">Cidade<input name="cidade" value="${l.cidade}" maxlength="60"></label>
                 <label class="campo">Link do Instagram<input name="instagram" type="url" value="${l.instagram}" placeholder="https://"></label>
                 <label class="campo">Link da Shopee<input name="shopee" type="url" value="${l.shopee}" placeholder="https://"></label>
-                <p class="acoes"><button class="botao">Guardar</button></p>
             </form>
         </section>
         <section><h2>Categorias</h2>
@@ -26,6 +25,7 @@ export function abrir(raiz, pedida) {
         </section></div>`;
     raiz.addEventListener('click', tirarCategoria);
     raiz.addEventListener('change', renomearCategoria);
+    $('#loja', raiz).addEventListener('change', guardarContato);
     raiz.addEventListener('submit', enviarFormulario);
     if (pedida === 'nova') {
         soATela('loja');
@@ -58,25 +58,32 @@ function renomearCategoria(e) {
     const pecas = $('small a', e.target.closest('li'));
     if (pecas) pecas.hash = `pecas/categoria/${encodeURIComponent(nome)}`;
     salvar();
+    guardou();
+}
+
+const guardou = () => avisar('Guardado. Falta publicar.', false, ['Publicar', '#publicar']);
+
+/** Cada contato se guarda ao sair do campo. O que não serve fica na tela para corrigir, mas não entra. */
+async function guardarContato({ target: { name, value } }) {
+    let novo = value.trim();
+    if (name === 'whatsapp') {
+        const numero = novo.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+        if (!/^\d{10,11}$/.test(numero)) return avisar('Escreva o WhatsApp com DDD, como (35) 90000-0000.', true);
+        novo = `55${numero}`;
+    } else if (name !== 'cidade' && novo && !linkSeguro(novo)) return avisar('O link precisa começar com https://', true);
+    estado.dados.loja = { ...estado.dados.loja, [name]: novo };
+    await salvar();
+    guardou();
 }
 
 async function enviarFormulario(e) {
     e.preventDefault();
-    const f = new FormData(e.target);
-    if (e.target.id === 'loja') {
-        const numero = f.get('whatsapp').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
-        if (!/^\d{10,11}$/.test(numero)) return avisar('Escreva o WhatsApp com DDD, como (35) 90000-0000.', true);
-        for (const n of ['instagram', 'shopee']) if (f.get(n) && !linkSeguro(f.get(n))) return avisar('Os links precisam começar com https://', true);
-        estado.dados.loja = { ...estado.dados.loja, whatsapp: `55${numero}`, cidade: f.get('cidade').trim(), instagram: f.get('instagram').trim(), shopee: f.get('shopee').trim() };
-        await salvar();
-        redesenhar();
-        avisar('Dados guardados. Falta publicar.', false, ['Publicar', '#publicar']);
-    } else {
-        const nome = f.get('nome').trim();
-        if (problema(nome)) return avisar(problema(nome), true);
-        estado.dados.categorias.push(nome);
-        await salvar();
-        redesenhar();
-        $('#nova-categoria input').focus();
-    }
+    // Nos contatos, Enter só sai do campo, e isso já guarda.
+    if (e.target.id === 'loja') return document.activeElement.blur();
+    const nome = new FormData(e.target).get('nome').trim();
+    if (problema(nome)) return avisar(problema(nome), true);
+    estado.dados.categorias.push(nome);
+    await salvar();
+    redesenhar();
+    $('#nova-categoria input').focus();
 }

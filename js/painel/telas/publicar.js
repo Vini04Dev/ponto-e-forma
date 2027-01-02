@@ -14,7 +14,7 @@ export function abrir(raiz) {
             <p class="acoes"><button class="botao" type="button" id="publicar">Publicar</button><a class="botao claro" href="index.html">Ver antes</a><button class="link" type="button" id="descartar">Descartar</button></p>`
         : html`<h1>${acabou ? 'Publicado' : 'Tudo publicado'}</h1>
             <p>${acabou ? 'A loja já está com as mudanças.' : 'Mude uma peça e ela aparece aqui.'}</p>
-            <p class="acoes"><a class="botao" href="index.html">Ver a loja</a><a class="botao claro" href="#pecas">Ir para as peças</a></p>`;
+            <p class="acoes"><a class="botao" href="index.html">Ver a loja</a></p>`;
     raiz.insertAdjacentHTML('beforeend', html`<p class="nota demo">Demonstração: o que você publica aparece só neste aparelho. <button class="link" type="button" id="original">Voltar ao catálogo original</button></p>`);
     acabou = false;
     raiz.addEventListener('click', async (e) => {

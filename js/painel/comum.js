@@ -31,6 +31,9 @@ export function perguntarTexto(titulo, rotulo, botao, { maximo, exemplo, problem
     return new Promise((ok) => d.addEventListener('close', () => ok(resposta), { once: true }));
 }
 
+/** Tela ou parte sem nada ainda: o que é, o que fazer e o botão. */
+export const vazio = (titulo, texto, botao) => html`<div class="sem-nada"><p><strong>${titulo}</strong>${texto}</p>${botao}</div>`;
+
 /** Preenche as fotos que moram neste aparelho depois de desenhar. */
 export const mostrarFotos = (raiz) => Promise.all($$('[data-ref]', raiz).map(async (i) => (i.src = await enderecoDaFoto(i.dataset.ref))));
 

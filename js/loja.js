@@ -22,7 +22,7 @@ const cartao = (p, i) => html`<li>
     <a href="#peca/${p.id}">
         <span class="foto"><img src="${p.vistas[0]}" width="800" height="800" alt="" ${i > 4 && 'loading=lazy'} decoding="async">${p.vistas[1] && html`<img class="outra" src="${p.vistas[1]}" width="800" height="800" alt="" loading="lazy" decoding="async">`}${p.novo && html`<em>Novidade</em>`}</span>
         <strong>${p.nome}</strong>
-        <span class="${p.preco ? 'preco' : 'preco sem'}">${precoDe(p)}</span>
+        ${p.preco && html`<span class="preco">${precoDe(p)}</span>`}
     </a>
 </li>`;
 
@@ -295,6 +295,8 @@ async function comecar() {
     desenharGrade();
     avisarPronto({ loja, produtos });
     verEndereco();
+    // O catálogo acabou de empurrar a página: quem veio por um link de seção volta para ela.
+    if (/^#\w+$/.test(location.hash)) $(location.hash)?.scrollIntoView({ behavior: 'instant' });
 }
 comecar().catch(() => {
     $('#grade').innerHTML = html`<li class="vazio"><p>O catálogo não carregou. Confira a internet e tente de novo.</p><button class="botao claro" type="button" onclick="location.reload()">Tentar de novo</button></li>`;

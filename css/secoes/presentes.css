@@ -1,19 +1,19 @@
 /* As cinco peças em 3D: o texto de um lado, a peça do outro, os nomes embaixo */
-main > .presentes { position: relative; height: 440svh; padding: 0 0 3rem; background: #dfe6d6; }
+main > .presentes { position: relative; height: 320svh; padding: 0 0 3rem; background: #dfe6d6; }
 .presentes .preso { position: sticky; top: 0; height: 100svh; overflow: clip; background: #f4d8c8; }
 .presentes canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 .presentes canvas:active { cursor: grabbing; }
 .presentes .texto { position: relative; display: grid; align-content: center; justify-items: start; gap: 1.3rem; height: 100%; padding: 6rem max(1.25rem, (100vw - 80rem) / 2); pointer-events: none; }
 .presentes .texto > * { pointer-events: auto; }
-.presentes h2 { font-size: 1.35rem; letter-spacing: -.025em; color: #46543f; }
+.presentes h2 { font-size: var(--letra-maior); letter-spacing: -.025em; color: #46543f; }
 .presentes .falas { display: grid; width: min(100%, 38rem); pointer-events: none; }
 .presentes li { grid-area: 1 / 1; opacity: 0; visibility: hidden; translate: 0 1.2rem; transition: opacity .3s, translate .45s cubic-bezier(.2, .8, .2, 1), visibility 0s .3s; }
 .presentes .visivel { opacity: 1; visibility: visible; translate: none; transition-delay: .1s, .1s, 0s; }
-.presentes h3 { font-size: clamp(2.6rem, 4.3vw, 4rem); line-height: 1; white-space: nowrap; letter-spacing: -.055em; color: var(--mata); }
-.presentes li p { margin-top: 1rem; font-size: 1.2rem; color: #46543f; }
+.presentes h3 { font-size: var(--letra-titulo); line-height: 1; white-space: nowrap; letter-spacing: -.055em; color: var(--mata); }
+.presentes li p { margin-top: 1rem; font-size: var(--letra-maior); color: #46543f; }
 .nomes { position: absolute; left: 50%; bottom: 1.8rem; translate: -50%; display: flex; width: max-content; max-width: calc(100% - 1.6rem); padding: .3rem; border-radius: 99px; background: rgb(255 250 243 / .72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); overflow-x: auto; scrollbar-width: none; }
 .nomes::-webkit-scrollbar { display: none; }
-.nomes button { flex: none; min-height: 2.75rem; padding: 0 1.2rem; border: 0; border-radius: 99px; background: none; font-weight: 500; font-size: .98rem; line-height: 1.2; transition: background .25s, color .25s; }
+.nomes button { flex: none; min-height: 2.75rem; padding: 0 1.2rem; border: 0; border-radius: 99px; background: none; font-weight: 500; font-size: var(--letra-menor); line-height: 1.2; transition: background .25s, color .25s; }
 .nomes [aria-pressed=true] { background: var(--verde); color: #fff; }
 /* Sem 3D, a lista aparece inteira */
 main > .presentes.sem { height: auto; }
@@ -21,16 +21,16 @@ main > .presentes.sem { height: auto; }
 .sem :is(canvas, .nomes) { display: none; }
 .sem .falas { gap: 1.6rem; }
 .sem li { grid-area: auto; opacity: 1; visibility: visible; translate: none; }
-.sem h3 { font-size: 2rem; }
+.sem h3 { font-size: var(--letra-subtitulo); }
 @media (max-width: 820px) {
-    main > .presentes { height: 400svh; }
+    main > .presentes { height: 320svh; }
     .presentes .texto { align-content: end; justify-items: center; gap: .7rem; padding-block: 5.4rem 6rem; text-align: center; }
-    .presentes h2 { position: absolute; top: 5rem; font-size: 1.1rem; }
+    .presentes h2 { position: absolute; top: 5rem; font-size: var(--letra-texto); }
     .presentes h3 { font-size: min(9.6vw, 2.9rem); }
-    .presentes li p { margin-top: .5rem; font-size: 1.04rem; }
+    .presentes li p { margin-top: .5rem; font-size: var(--letra-texto); }
     .presentes .texto .botao { margin-top: .4rem; }
     .presentes .cores { flex-wrap: nowrap; gap: 0; }
     .presentes .cores span { width: min(2.75rem, 11vw); height: min(2.75rem, 11vw); }
     .nomes { bottom: 1.2rem; }
-    .nomes button { padding: 0 .72rem; font-size: .88rem; }
+    .nomes button { padding: 0 .72rem; font-size: var(--letra-mini); }
 }
