@@ -33,6 +33,9 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .botao.perigo { background: var(--brasa); }
 .botao:disabled { opacity: .55; cursor: default; translate: none; }
 .link { padding: .5rem 0; border: 0; background: none; color: var(--verde); font-weight: 600; text-decoration: underline; text-underline-offset: .25em; text-align: left; }
+.link, .abre, .nota a, small a, .rodape a { position: relative; }
+/* No toque, a área passa dos 44 px sem mudar o desenho */
+@media (pointer: coarse) { :is(.link, .abre, .nota a, small a, .rodape a)::after { content: ''; position: absolute; inset: 50% -.3rem auto; height: 2.75rem; translate: 0 -50%; } }
 .acoes { display: flex; flex-wrap: wrap; gap: .7rem; }
 .nota { color: var(--suave); font-size: .92rem; }
 
