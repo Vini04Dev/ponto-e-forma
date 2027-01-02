@@ -33,7 +33,7 @@ export async function abrir(raiz, detalhe) {
         <p class="nota">${aberto > 0 && html`<strong>${real(aberto)} em aberto.</strong> `}Os dados dos clientes ficam só neste aparelho. <a href="#relatorios">Ver relatórios</a></p>
         <div class="etapas-abas" role="group" aria-label="Etapa">${ETAPAS.slice(0, FINALIZADA).map((n, i) => html`<button type="button" data-ver="${i}" aria-pressed="${i === etapaVista}">${n} <b>${de(i).length}</b></button>`)}</div>
         <div class="quadro-etapas" data-vista="${etapaVista}">${ETAPAS.slice(0, FINALIZADA).map(
-            (n, i) => html`<section data-etapa="${i}" aria-label="${n}"><h2>${n} <small>${de(i).length}</small></h2><ul>${de(i).map((e) => {
+            (n, i) => html`<section data-etapa="${i}" aria-label="${n}"><h2>${n} <small>${de(i).length}</small></h2>${i === ENTREGUE && de(i).length > 1 && html`<button class="botao claro" type="button" id="finalizar-todas">Finalizar todas</button>`}<ul>${de(i).map((e) => {
                 const p = achar(e.peca);
                 return html`<li draggable="true" data-id="${e.id}">
                     <button class="abrir" type="button" data-abrir="${e.id}">${p && html`<img data-ref="${p.fotos[0] ?? 'img/sem-foto.svg'}" width="56" height="56" alt="">`}<span><strong>${e.cliente || 'Sem nome'}</strong><small>${e.pedido}</small></span></button>
@@ -184,6 +184,7 @@ export async function abrir(raiz, detalhe) {
         if (b.id === 'anotar') abrirFicha();
         if (b.dataset.abrir) abrirFicha(lista.find((e) => e.id === b.dataset.abrir));
         if (b.dataset.avanca) mover(b.dataset.avanca, lista.find((e) => e.id === b.dataset.avanca).etapa + 1);
+        if (b.id === 'finalizar-todas') finalizar(de(ENTREGUE));
         if (b.dataset.finaliza) mover(b.dataset.finaliza, FINALIZADA);
         if (b.dataset.recebi) {
             lista.find((e) => e.id === b.dataset.recebi).pago = true;
