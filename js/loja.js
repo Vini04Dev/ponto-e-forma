@@ -295,6 +295,8 @@ async function comecar() {
     desenharGrade();
     avisarPronto({ loja, produtos });
     verEndereco();
+    // O catálogo acabou de empurrar a página: quem veio por um link de seção volta para ela.
+    if (/^#\w+$/.test(location.hash)) $(location.hash)?.scrollIntoView({ behavior: 'instant' });
 }
 comecar().catch(() => {
     $('#grade').innerHTML = html`<li class="vazio"><p>O catálogo não carregou. Confira a internet e tente de novo.</p><button class="botao claro" type="button" onclick="location.reload()">Tentar de novo</button></li>`;
