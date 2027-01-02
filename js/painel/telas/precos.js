@@ -24,7 +24,7 @@ const emReais = (v) => real(v * 100);
 
 /** Com o id de uma peça no endereço, a conta é dela e o preço vai direto para a ficha. */
 export async function abrir(raiz, pedida) {
-    const alvo = achar(pedida);
+    let alvo = achar(pedida);
     const contas = { gramas: 40, horas: 3, minutos: 10, ...PADRAO, ...(await lerCaderno('custos', {})) };
     const campo = ([k, nome, un]) => html`<label class="medida"><span>${nome}</span><span class="com-unidade"><input name="${k}" inputmode="decimal" value="${String(contas[k]).replace('.', ',')}" autocomplete="off"><i>${un}</i></span></label>`;
     raiz.innerHTML = html`
@@ -32,18 +32,17 @@ export async function abrir(raiz, pedida) {
         <div class="contas">
             <form class="calculadora" aria-labelledby="titulo-conta">
                 <h2 id="titulo-conta">Quanto cobrar</h2>
-                ${alvo && html`<p class="da-peca"><img data-ref="${alvo.fotos[0] ?? 'img/sem-foto.svg'}" width="48" height="48" alt=""><strong>${alvo.nome}</strong><a class="link" href="#pecas/ficha/${alvo.id}">Voltar para a peça</a></p>`}
+                <div class="com-link"><label class="campo">Peça<select name="peca"><option value="">Escolha a peça</option>${estado.dados.produtos.map((p) => html`<option value="${p.id}" ${p === alvo && 'selected'}>${p.nome}</option>`)}</select></label><a class="link" id="abrir-peca">Abrir a peça</a></div>
                 <fieldset>${PECA.map(campo)}</fieldset>
                 <details><summary>Valores do ateliê</summary><p>São exemplos. Troque pelos seus uma vez e eles ficam guardados neste aparelho.</p>${ATELIE.map(campo)}</details>
-                <output><span class="barra-custo" aria-hidden="true"></span><dl></dl><p>Sugestão <strong></strong></p>${alvo && html`<button class="botao" type="button" data-usar="${alvo.id}">Usar nesta peça</button>`}</output>
+                <output><span class="barra-custo" aria-hidden="true"></span><dl></dl><p>Sugestão <strong></strong></p><button class="botao" type="button" id="usar">Usar nesta peça</button></output>
             </form>
-            <section aria-labelledby="titulo-tabela"><h2 id="titulo-tabela">Tabela do catálogo</h2>
+            <section aria-labelledby="titulo-tabela"><h2 id="titulo-tabela">Preços das peças</h2>
                 <ul class="tabela">${estado.dados.produtos.map(
                     (p) => html`<li><img data-ref="${p.fotos[0] ?? 'img/sem-foto.svg'}" width="56" height="56" alt=""><strong><button class="abre" type="button" data-editar="${p.id}">${p.nome}</button></strong>
-                        <label class="com-unidade"><span class="escondido">Preço de ${p.nome}</span><input data-preco="${p.id}" inputmode="decimal" placeholder="sob consulta" value="${p.preco ? (p.preco / 100).toFixed(2).replace('.', ',') : ''}" autocomplete="off"></label>
-                        <button class="usar" type="button" data-usar="${p.id}" aria-label="Usar a sugestão em ${p.nome}">Usar sugestão</button></li>`,
+                        <label class="com-unidade"><span class="escondido">Preço de ${p.nome}</span><input data-preco="${p.id}" inputmode="decimal" placeholder="sob consulta" value="${p.preco ? (p.preco / 100).toFixed(2).replace('.', ',') : ''}" autocomplete="off"></label></li>`,
                 )}</ul>
-                <p class="nota">Preço vazio aparece como “Valor sob consulta”.</p>
+                <p class="nota">Sem preço, a peça aparece como “Valor sob consulta”.</p>
             </section>
         </div>`;
     let sugestao = 0;
@@ -68,7 +67,17 @@ export async function abrir(raiz, pedida) {
         setTimeout(() => campoDe.closest('li')?.classList.remove('posto'), 900);
     }
     $('form', raiz).addEventListener('submit', (e) => e.preventDefault());
+    /** O botão e o link só aparecem com uma peça escolhida. */
+    function mostrarAlvo() {
+        $('#usar', raiz).hidden = $('#abrir-peca', raiz).hidden = !alvo;
+        $('#abrir-peca', raiz).href = `#pecas/ficha/${alvo?.id}`;
+    }
     $('form', raiz).addEventListener('input', (e) => {
+        if (e.target.name === 'peca') {
+            alvo = achar(e.target.value);
+            history.replaceState(null, '', alvo ? `#precos/${alvo.id}` : '#precos');
+            return mostrarAlvo();
+        }
         contas[e.target.name] = numero(e.target.value);
         somar();
         gravarCaderno('custos', contas).catch(() => {});
@@ -93,12 +102,13 @@ export async function abrir(raiz, pedida) {
     });
     raiz.addEventListener('click', (e) => {
         if (e.target.dataset.editar) abrirEditor(achar(e.target.dataset.editar));
-        const id = e.target.dataset.usar;
-        if (!id) return;
-        if (!sugestao) return avisar('Preencha a conta ao lado primeiro.', true);
+        if (e.target.id !== 'usar') return;
+        const { id } = alvo;
+        if (!sugestao) return avisar('Preencha a conta primeiro.', true);
         por(id, Math.round(sugestao * 100), $(`[data-preco="${id}"]`, raiz));
         avisar(`${achar(id).nome}: ${emReais(sugestao)}. Falta publicar.`, false, ['Publicar', '#publicar']);
     });
     somar();
+    mostrarAlvo();
     return mostrarFotos(raiz);
 }

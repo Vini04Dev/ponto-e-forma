@@ -82,13 +82,11 @@ output dd { margin: 0; font-variant-numeric: tabular-nums; }
 output > p { font-weight: 500; }
 output strong { display: block; font-size: 3.2rem; font-weight: 600; letter-spacing: -.055em; line-height: 1; font-variant-numeric: tabular-nums; }
 .tabela { margin: 1rem 0; }
-.tabela li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 9.5rem auto; align-items: center; gap: .9rem; padding: .55rem 0; border-bottom: 1.5px solid rgb(69 87 63 / .14); transition: background .5s; }
+.tabela li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 9.5rem; align-items: center; gap: .9rem; padding: .55rem 0; border-bottom: 1.5px solid rgb(69 87 63 / .14); transition: background .5s; }
 .tabela img { border-radius: .9rem; aspect-ratio: 1; object-fit: cover; }
 .tabela strong { font-weight: 500; line-height: 1.3; }
 .tabela .com-unidade input { padding-right: .8rem !important; text-align: right; }
 .tabela .posto { background: #dfe6d6; border-radius: 1rem; }
-.usar { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 99px; background: #dfe6d6; font-weight: 500; font-size: .94rem; white-space: nowrap; }
-.usar:hover { background: var(--verde); color: #fff; }
 
 /* Encomendas */
 .etapas-abas { display: none; }
@@ -144,8 +142,6 @@ output strong { display: block; font-size: 3.2rem; font-weight: 600; letter-spac
 
 @media (max-width: 1250px) {
     .contas { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 1.8rem; }
-    .tabela li { grid-template-columns: 3.5rem minmax(0, 1fr) 8rem; }
-    .usar { grid-column: 2 / -1; justify-self: end; }
     .quadro-etapas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .quadro-etapas section { min-height: 14rem; }
 }
@@ -170,7 +166,7 @@ output strong { display: block; font-size: 3.2rem; font-weight: 600; letter-spac
     .lote b { width: 100%; margin: 0; text-align: center; }
     .lote button, .lote select { padding-inline: .7rem; }
     .calculadora, .arte { position: static; }
-    .tabela li { grid-template-columns: 3.5rem minmax(0, 1fr) 7.6rem; gap: .3rem .8rem; }
+    .tabela li { grid-template-columns: 3.5rem minmax(0, 1fr) 8.4rem; gap: .8rem; }
     .etapas-abas { display: flex; gap: .3rem; margin-inline: -1rem; padding-inline: 1rem; overflow-x: auto; scrollbar-width: none; }
     .etapas-abas button { flex: none; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 99px; background: var(--areia); font-weight: 500; }
     .etapas-abas [aria-pressed=true] { background: var(--mata); color: #fff; }
