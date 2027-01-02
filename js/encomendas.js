@@ -1,7 +1,11 @@
 // Encomendas: as etapas e a leitura da mensagem que chega pelo WhatsApp.
 import { simples } from './util.js';
 
-export const ETAPAS = ['Conversando', 'Imprimindo', 'Pronta', 'Entregue'];
+export const ETAPAS = ['Conversando', 'Imprimindo', 'Pronta', 'Entregue', 'Finalizada'];
+/** Daqui em diante a peça já está com o cliente e conta como venda. */
+export const ENTREGUE = 3;
+/** Sai do quadro e fica guardada na lista de finalizadas. */
+export const FINALIZADA = 4;
 
 /** Acha a peça do catálogo cujo nome começa a linha. O nome mais longo ganha. */
 const acharPeca = (texto, produtos) => {
@@ -108,8 +112,9 @@ export function lerPedido(texto, produtos, hoje = new Date()) {
 
 /** Muda a etapa e guarda o dia em que a encomenda foi entregue, para o relatório. */
 export function mudarEtapa(e, etapa, hoje = new Date()) {
-    if (etapa === 3 && !e.entregue) e.entregue = emTexto(hoje);
-    if (etapa < 3) delete e.entregue;
+    // Encomenda antiga, já entregue sem o dia anotado, continua valendo pelo prazo.
+    if (etapa >= ENTREGUE && !e.entregue) e.entregue = (e.etapa >= ENTREGUE && e.prazo) || emTexto(hoje);
+    if (etapa < ENTREGUE) delete e.entregue;
     e.etapa = etapa;
 }
 
@@ -140,5 +145,5 @@ export function dizerPrazo(prazo, hoje) {
 /** O recado de cada etapa, para mandar a quem encomendou. */
 export const recado = (e) => {
     const oi = `Oi${e.cliente ? `, ${e.cliente.split(' ')[0]}` : ''}!`;
-    return [`${oi} Sobre a sua encomenda:\n\n${e.pedido}`, `${oi} A sua encomenda já está na impressora.`, `${oi} A sua encomenda ficou pronta. Como fica melhor a entrega?`, `${oi} Chegou tudo certo com a sua encomenda?`][e.etapa];
+    return [`${oi} Sobre a sua encomenda:\n\n${e.pedido}`, `${oi} A sua encomenda já está na impressora.`, `${oi} A sua encomenda ficou pronta. Como fica melhor a entrega?`, `${oi} Chegou tudo certo com a sua encomenda?`][Math.min(e.etapa, ENTREGUE)];
 };

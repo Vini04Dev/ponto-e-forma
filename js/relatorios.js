@@ -1,5 +1,5 @@
 // As contas do relatório, a partir das encomendas e do estoque deste aparelho.
-import { itensDe } from './encomendas.js';
+import { ENTREGUE, itensDe } from './encomendas.js';
 
 export const PERIODOS = [
     ['mes', 'Este mês', 1],
@@ -20,9 +20,9 @@ function agrupar(itens, chave) {
 
 export function relatorio({ encomendas, produtos, estoque, meses, hoje = new Date() }) {
     const janela = new Set(ultimosMeses(meses, hoje));
-    // Vendido é o que foi entregue. Encomenda antiga, sem o dia anotado, usa o prazo.
+    // Vendido é o que foi entregue, finalizado ou não. Encomenda antiga, sem o dia anotado, usa o prazo.
     const dia = (e) => e.entregue || e.prazo || '';
-    const entregues = encomendas.filter((e) => e.etapa === 3);
+    const entregues = encomendas.filter((e) => e.etapa >= ENTREGUE);
     const vendas = entregues.filter((e) => janela.has(dia(e).slice(0, 7)));
     const itens = vendas.flatMap((e) => itensDe(e, produtos));
     // A receber não depende do período: é tudo que foi combinado e ainda não foi pago.

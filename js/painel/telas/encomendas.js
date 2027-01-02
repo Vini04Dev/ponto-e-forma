@@ -1,7 +1,7 @@
 // Encomendas: um quadro por etapa. Fica só neste aparelho, porque tem dados de clientes.
 import { $, avisar, html, lerPreco, prepararDialogo, real, whats } from '../../util.js';
 import { gravarCaderno, lerCaderno } from '../../dados.js';
-import { diasAte, dizerPrazo, ETAPAS, lerPedido, mudarEtapa, recado } from '../../encomendas.js';
+import { diasAte, dizerPrazo, ENTREGUE, ETAPAS, FINALIZADA, lerPedido, mudarEtapa, recado } from '../../encomendas.js';
 import { achar, estado, redesenhar, soATela } from '../estado.js';
 import { abrirEditor } from '../editor.js';
 import { mostrarFotos, perguntar } from '../comum.js';
@@ -25,13 +25,13 @@ export async function abrir(raiz, detalhe) {
         redesenhar();
     };
     const de = (n) => lista.filter((e) => e.etapa === n).sort((a, b) => (a.prazo || '9').localeCompare(b.prazo || '9'));
-    const aberto = lista.filter((e) => e.etapa < 3).reduce((s, e) => s + (e.valor ?? 0), 0);
+    const aberto = lista.filter((e) => e.etapa < ENTREGUE).reduce((s, e) => s + (e.valor ?? 0), 0);
 
     raiz.innerHTML = html`
         <div class="cabeca"><h1>Encomendas</h1><p class="acoes"><button class="botao" type="button" id="anotar">Nova encomenda</button></p></div>
         <p class="nota">${aberto > 0 && html`<strong>${real(aberto)} em aberto.</strong> `}Os dados dos clientes ficam só neste aparelho. <a href="#relatorios">Ver relatórios</a></p>
-        <div class="etapas-abas" role="group" aria-label="Etapa">${ETAPAS.map((n, i) => html`<button type="button" data-ver="${i}" aria-pressed="${i === etapaVista}">${n} <b>${de(i).length}</b></button>`)}</div>
-        <div class="quadro-etapas" data-vista="${etapaVista}">${ETAPAS.map(
+        <div class="etapas-abas" role="group" aria-label="Etapa">${ETAPAS.slice(0, FINALIZADA).map((n, i) => html`<button type="button" data-ver="${i}" aria-pressed="${i === etapaVista}">${n} <b>${de(i).length}</b></button>`)}</div>
+        <div class="quadro-etapas" data-vista="${etapaVista}">${ETAPAS.slice(0, FINALIZADA).map(
             (n, i) => html`<section data-etapa="${i}" aria-label="${n}"><h2>${n} <small>${de(i).length}</small></h2><ul>${de(i).map((e) => {
                 const p = achar(e.peca);
                 return html`<li draggable="true" data-id="${e.id}">
@@ -145,7 +145,7 @@ export async function abrir(raiz, detalhe) {
             Object.assign(e, { cliente: v.cliente.trim(), telefone: telefone && `55${telefone}`, pedido: v.pedido.trim(), valor, prazo: v.prazo, nota: v.nota.trim(), peca, pago: Boolean(v.pago) });
             mudarEtapa(e, Number(v.etapa));
             if (nova) lista.push(e);
-            etapaVista = e.etapa;
+            etapaVista = Math.min(e.etapa, ENTREGUE);
             ficha.close();
             guardar();
         });

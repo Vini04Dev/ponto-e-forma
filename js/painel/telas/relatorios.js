@@ -1,7 +1,7 @@
 // Relatórios: quanto vendeu, quanto falta receber, o que mais sai e o que há em estoque.
 import { $, avisar, html, plural, real } from '../../util.js';
 import { gravarCaderno, lerCaderno } from '../../dados.js';
-import { ETAPAS } from '../../encomendas.js';
+import { ENTREGUE, ETAPAS } from '../../encomendas.js';
 import { exemplo, PERIODOS, relatorio } from '../../relatorios.js';
 import { achar, estado } from '../estado.js';
 import { mostrarFotos } from '../comum.js';
@@ -29,7 +29,7 @@ export async function abrir(raiz) {
         const fonte = comExemplo ? exemplo(produtos) : { encomendas, estoque };
         const r = relatorio({ ...fonte, produtos, meses: PERIODOS.find(([k]) => k === periodo)[2] });
         const topo = Math.max(...r.porMes.map((m) => m.valor), 1);
-        const vazio = !comExemplo && !encomendas.some((e) => e.etapa === 3);
+        const vazio = !comExemplo && !encomendas.some((e) => e.etapa >= ENTREGUE);
         raiz.innerHTML = html`
             <div class="cabeca"><h1>Relatórios</h1><div class="periodos" role="group" aria-label="Período">${PERIODOS.map(([k, n]) => html`<button type="button" data-periodo="${k}" aria-pressed="${k === periodo}">${n}</button>`)}</div></div>
             ${(vazio || comExemplo) && html`<div class="amostra"><p>${comExemplo ? html`<strong>Dados de exemplo.</strong> Nada disto foi gravado.` : html`<strong>Ainda não há vendas.</strong> Uma encomenda entra aqui quando passa para Entregue. <a href="#encomendas">Ver encomendas</a>`}</p><button class="botao claro" type="button" data-exemplo>${comExemplo ? 'Ver os meus dados' : 'Ver com um exemplo'}</button></div>`}

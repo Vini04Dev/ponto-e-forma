@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { exemplo, relatorio, ultimosMeses } from '../js/relatorios.js';
-import { itensDe, mudarEtapa } from '../js/encomendas.js';
+import { ENTREGUE, FINALIZADA, itensDe, mudarEtapa } from '../js/encomendas.js';
 
 const hoje = new Date(2027, 0, 15);
 const produtos = [
@@ -19,6 +19,24 @@ test('a entrega guarda o dia, e voltar a etapa apaga', () => {
     assert.equal(x.entregue, '2027-01-15');
     mudarEtapa(x, 1, hoje);
     assert.equal(x.entregue, undefined);
+});
+test('finalizar guarda o dia da entrega, e desfazer não muda esse dia', () => {
+    const x = e({ etapa: ENTREGUE, entregue: '2027-01-03' });
+    mudarEtapa(x, FINALIZADA, hoje);
+    assert.equal(x.entregue, '2027-01-03');
+    mudarEtapa(x, ENTREGUE, hoje);
+    assert.equal(x.entregue, '2027-01-03');
+    const direto = e({ etapa: 2 });
+    mudarEtapa(direto, FINALIZADA, hoje);
+    assert.equal(direto.entregue, '2027-01-15');
+    const antiga = e({ etapa: ENTREGUE, prazo: '2026-12-20' });
+    mudarEtapa(antiga, FINALIZADA, hoje);
+    assert.equal(antiga.entregue, '2026-12-20');
+});
+test('finalizada continua nas vendas, e no que falta receber se não foi paga', () => {
+    const encomendas = [e({ pedido: '1x Presépio', valor: 5000, etapa: FINALIZADA, entregue: '2027-01-03', pago: true }), e({ pedido: '1x Presépio', valor: 4000, etapa: FINALIZADA, entregue: '2027-01-04' })];
+    const r = relatorio({ encomendas, produtos, estoque: {}, meses: 1, hoje });
+    assert.deepEqual([r.vendido, r.quantas, r.aReceber], [9000, 2, 4000]);
 });
 test('os itens saem das linhas do pedido ou da peça ligada', () => {
     assert.deepEqual(itensDe(e({ pedido: '2x Presépio\n3x Chaveiro com nome (Ana)' }), produtos).map((i) => [i.n, i.peca.id]), [[2, 'a'], [3, 'b']]);
