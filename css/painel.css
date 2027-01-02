@@ -2,13 +2,6 @@ h1 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); }
 h2 { font-size: 1.75rem; }
 .carregando { padding: 6rem 0; text-align: center; color: var(--suave); }
 
-/* O caminho mais curto: a foto primeiro */
-.nova { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.6rem 3rem; padding: 2.4rem; border-radius: 2.2rem; background: var(--mata) radial-gradient(30rem 20rem at 90% 20%, #5a7553, transparent 75%); color: #f7efe4; }
-.nova > div { flex: 1 1 22rem; display: grid; gap: .8rem; }
-.nova h1 { max-width: 15ch; }
-.nova p { color: #d5decd; }
-.nova .botao { background: var(--pessego); color: var(--mata); min-height: 3.6rem; padding-inline: 1.9rem; }
-.nova .botao.claro { background: var(--creme); }
 
 .cabeca { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .cabeca h2 { white-space: nowrap; }
@@ -85,10 +78,6 @@ input[type=range] { width: 100%; height: 2.4rem; accent-color: var(--verde); }
 .pergunta .folha { display: grid; gap: 1rem; padding: 2rem; }
 
 @media (max-width: 700px) {
-    .nova { padding: 1.7rem 1.4rem; }
-    .nova > div { flex-basis: 100%; }
-    .nova .acoes { width: 100%; }
-    .nova .botao { flex: 1 1 auto; padding-inline: 1rem; }
     .pecas li { flex-wrap: wrap; padding: .6rem .6rem .3rem; gap: .2rem; }
     .abrir { flex-basis: 100%; }
     .lado { flex: 1; justify-content: space-between; padding-left: .3rem; }

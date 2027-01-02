@@ -29,7 +29,6 @@ select { appearance: none; -webkit-appearance: none; padding-right: 2.8rem !impo
 .quadro-etapas h2, .quadro-etapas section > .nota { text-align: center; }
 .quadro-etapas li > p, .quadro-etapas li > div { justify-content: center; text-align: center; }
 .quadro-etapas li > p { gap: 0 1rem; }
-.pilha button { display: flex; align-items: center; }
 .chave { line-height: 1.2; }
 .tabela .com-unidade input { text-align: center; padding-inline: .8rem !important; }
 .arte { place-content: center; }
