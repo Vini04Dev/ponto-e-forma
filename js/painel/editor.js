@@ -21,7 +21,7 @@ export function abrirEditor(peca, depois) {
     const p = editando;
     const nova = !p.id;
     editor.innerHTML = html`<form class="folha" id="peca" novalidate>
-        <header><h2 id="titulo-editor">${nova ? 'Peça nova' : 'Mudar a peça'}</h2><button class="fechar" type="button" data-fechar aria-label="Fechar sem guardar"></button></header>
+        <header><h2 id="titulo-editor">${nova ? 'Nova peça' : 'Mudar a peça'}</h2><button class="fechar" type="button" data-fechar aria-label="Fechar sem guardar"></button></header>
         <div class="corpo">
             <fieldset><legend>Fotos</legend><div class="fotos" id="fotos"></div></fieldset>
             <details class="colar" ${nova && !p.nome && 'open'}><summary>Já escreveu a legenda do Instagram? Cole aqui</summary>
