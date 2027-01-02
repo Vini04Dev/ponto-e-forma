@@ -100,7 +100,7 @@ output strong { display: block; font-size: 3.2rem; font-weight: 600; letter-spac
 .etapas-abas { display: none; }
 .quadro-etapas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; align-items: start; }
 .quadro-etapas section { min-height: 24rem; padding: 1.1rem .7rem; border-radius: 1.8rem; background: rgb(235 223 205 / .55); transition: background .2s; }
-.quadro-etapas .recebe { background: #dfe6d6; }
+:is(.quadro-etapas, .encomendas .cabeca) .recebe { background: #dfe6d6; }
 .quadro-etapas h2 { padding: 0 .5rem .8rem; font-size: 1.2rem; letter-spacing: -.03em; }
 .quadro-etapas h2 small, .quadro-etapas .nota { color: var(--suave); font-weight: 500; }
 .quadro-etapas .nota { padding: 0 .5rem; }

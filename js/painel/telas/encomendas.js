@@ -35,7 +35,7 @@ export async function abrir(raiz, detalhe) {
     const aberto = lista.filter((e) => e.etapa < ENTREGUE).reduce((s, e) => s + (e.valor ?? 0), 0);
 
     raiz.innerHTML = html`
-        <div class="cabeca"><h1>Encomendas</h1><p class="acoes"><a class="botao claro" href="#${exibir ? 'encomendas' : LISTA}">${exibir ? 'Voltar ao quadro' : html`Exibir finalizadas${finalizadas.length > 0 && html` <b>${finalizadas.length}</b>`}`}</a><button class="botao" type="button" id="anotar">Nova encomenda</button></p></div>
+        <div class="cabeca"><h1>Encomendas</h1><p class="acoes"><a class="botao claro" ${!exibir && html`data-etapa="${FINALIZADA}"`} href="#${exibir ? 'encomendas' : LISTA}">${exibir ? 'Voltar ao quadro' : html`Exibir finalizadas${finalizadas.length > 0 && html` <b>${finalizadas.length}</b>`}`}</a><button class="botao" type="button" id="anotar">Nova encomenda</button></p></div>
         <p class="nota">${aberto > 0 && html`<strong>${real(aberto)} em aberto.</strong> `}Os dados dos clientes ficam só neste aparelho. <a href="#relatorios">Ver relatórios</a></p>
         ${exibir ? listaFinalizadas() : quadro()}`;
 
