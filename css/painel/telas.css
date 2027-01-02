@@ -36,6 +36,7 @@ em.atrasada { color: var(--brasa); }
 .ferramentas select { width: auto; max-width: 100%; }
 .ferramentas :is(input, select) { border-radius: 99px; padding-inline: 1.3rem; }
 .modos { display: flex; padding: .25rem; border-radius: 99px; background: var(--areia); }
+.estudio .modos button { flex: 1; }
 .modos button { min-height: 2.6rem; padding: 0 1.1rem; border: 0; border-radius: 99px; background: none; font-weight: 500; }
 .modos [aria-pressed=true] { background: var(--papel); font-weight: 600; box-shadow: 0 .3rem .8rem -.4rem rgb(60 48 30 / .5); }
 .pecas .faltas { margin: 0; }
