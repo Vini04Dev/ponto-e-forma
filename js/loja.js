@@ -22,7 +22,7 @@ const cartao = (p, i) => html`<li>
     <a href="#peca/${p.id}">
         <span class="foto"><img src="${p.vistas[0]}" width="800" height="800" alt="" ${i > 4 && 'loading=lazy'} decoding="async">${p.vistas[1] && html`<img class="outra" src="${p.vistas[1]}" width="800" height="800" alt="" loading="lazy" decoding="async">`}${p.novo && html`<em>Novidade</em>`}</span>
         <strong>${p.nome}</strong>
-        <span class="${p.preco ? 'preco' : 'preco sem'}">${precoDe(p)}</span>
+        ${p.preco && html`<span class="preco">${precoDe(p)}</span>`}
     </a>
 </li>`;
 

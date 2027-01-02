@@ -131,7 +131,6 @@ main > section { padding-inline: max(1.25rem, (100vw - 80rem) / 2); }
     .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.7rem .8rem; }
     .grade .foto { border-radius: 1.3rem; margin-bottom: .5rem; }
     .grade strong { font-size: .98rem; }
-    .preco.sem { font-size: .9rem; }
     .grade em { top: .55rem; left: .55rem; }
     .peca .folha { grid-template-columns: 1fr; }
     .galeria { padding: .7rem .7rem 0; }
