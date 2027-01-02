@@ -7,6 +7,10 @@ import { abrirEditor } from '../editor.js';
 import { mostrarFotos, perguntar } from '../comum.js';
 
 let etapaVista = 0;
+/** O endereço da lista de finalizadas. */
+const LISTA = 'encomendas/finalizadas';
+const maisNova = (a, b) => (b.entregue ?? '').localeCompare(a.entregue ?? '');
+const noDia = (dia, como) => new Date(`${dia}T12:00`).toLocaleDateString('pt-BR', como);
 const devendo = (e) => !e.pago && e.valor > 0;
 const ficha = $('#encomenda');
 prepararDialogo(ficha);
@@ -26,12 +30,17 @@ export async function abrir(raiz, detalhe) {
         redesenhar();
     };
     const de = (n) => lista.filter((e) => e.etapa === n).sort((a, b) => (a.prazo || '9').localeCompare(b.prazo || '9'));
+    const finalizadas = lista.filter((e) => e.etapa === FINALIZADA).sort(maisNova);
+    const exibir = location.hash === `#${LISTA}`;
     const aberto = lista.filter((e) => e.etapa < ENTREGUE).reduce((s, e) => s + (e.valor ?? 0), 0);
 
     raiz.innerHTML = html`
-        <div class="cabeca"><h1>Encomendas</h1><p class="acoes"><button class="botao" type="button" id="anotar">Nova encomenda</button></p></div>
+        <div class="cabeca"><h1>Encomendas</h1><p class="acoes"><a class="botao claro" href="#${exibir ? 'encomendas' : LISTA}">${exibir ? 'Voltar ao quadro' : html`Exibir finalizadas${finalizadas.length > 0 && html` <b>${finalizadas.length}</b>`}`}</a><button class="botao" type="button" id="anotar">Nova encomenda</button></p></div>
         <p class="nota">${aberto > 0 && html`<strong>${real(aberto)} em aberto.</strong> `}Os dados dos clientes ficam só neste aparelho. <a href="#relatorios">Ver relatórios</a></p>
-        <div class="etapas-abas" role="group" aria-label="Etapa">${ETAPAS.slice(0, FINALIZADA).map((n, i) => html`<button type="button" data-ver="${i}" aria-pressed="${i === etapaVista}">${n} <b>${de(i).length}</b></button>`)}</div>
+        ${exibir ? listaFinalizadas() : quadro()}`;
+
+    function quadro() {
+        return html`<div class="etapas-abas" role="group" aria-label="Etapa">${ETAPAS.slice(0, FINALIZADA).map((n, i) => html`<button type="button" data-ver="${i}" aria-pressed="${i === etapaVista}">${n} <b>${de(i).length}</b></button>`)}</div>
         <div class="quadro-etapas" data-vista="${etapaVista}">${ETAPAS.slice(0, FINALIZADA).map(
             (n, i) => html`<section data-etapa="${i}" aria-label="${n}"><h2>${n} <small>${de(i).length}</small></h2>${i === ENTREGUE && de(i).length > 1 && html`<button class="botao claro" type="button" id="finalizar-todas">Finalizar todas</button>`}<ul>${de(i).map((e) => {
                 const p = achar(e.peca);
@@ -42,6 +51,23 @@ export async function abrir(raiz, detalhe) {
                 </li>`;
             })}</ul>${!de(i).length && html`<p class="nota">Nada aqui.</p>`}</section>`,
         )}</div>`;
+    }
+    /** As finalizadas por mês de entrega, da mais nova para a mais antiga. */
+    function listaFinalizadas() {
+        if (!finalizadas.length) return html`<p class="nota">Nenhuma encomenda finalizada ainda. No quadro, use Finalizar no cartão de uma encomenda entregue.</p>`;
+        const meses = [...new Set(finalizadas.map((e) => e.entregue.slice(0, 7)))];
+        return html`<div class="finalizadas">${meses.map((m) => {
+            const nele = finalizadas.filter((e) => e.entregue.startsWith(m));
+            return html`<section><h2>${noDia(`${m}-02`, { month: 'long', year: 'numeric' })} <small>${nele.length}</small></h2><ul>${nele.map((e) => {
+                const p = achar(e.peca);
+                return html`<li>
+                    <button class="abrir" type="button" data-abrir="${e.id}"><img data-ref="${p?.fotos[0] ?? 'img/sem-foto.svg'}" width="56" height="56" alt=""><span><strong>${e.cliente || 'Sem nome'}</strong><small>${e.pedido.replace(/\n+/g, ', ')}</small></span></button>
+                    <p><b>${e.valor > 0 ? real(e.valor) : 'Sem valor'}</b><small>Entregue em ${noDia(e.entregue, { day: '2-digit', month: '2-digit' })}</small>${devendo(e) && html`<em class="atrasada">Falta receber</em>`}</p>
+                    <div>${devendo(e) && html`<button class="link" type="button" data-recebi="${e.id}">Recebi</button>`}<button class="link" type="button" data-volta="${e.id}">Voltar para Entregue</button></div>
+                </li>`;
+            })}</ul></section>`;
+        })}</div>`;
+    }
 
     function abrirFicha(e, daPeca) {
         const nova = !e;
@@ -168,14 +194,15 @@ export async function abrir(raiz, detalhe) {
             redesenhar();
         }]);
     };
-    const mover = (id, etapa) => {
+    const mover = (id, etapa, deVolta) => {
         const e = lista.find((x) => x.id === id);
         if (!e || e.etapa === etapa) return;
         if (etapa === FINALIZADA) return finalizar([e]);
         mudarEtapa(e, etapa);
         guardar();
         const quem = e.cliente || 'Encomenda';
-        if (etapa === 3) avisar(`${quem}: entregue.${devendo(e) ? ' Falta receber.' : ''}`, false, ['Ver relatórios', '#relatorios']);
+        if (deVolta) avisar(`${quem}: de volta no quadro.`, false, ['Ver o quadro', '#encomendas']);
+        else if (etapa === ENTREGUE) avisar(`${quem}: entregue.${devendo(e) ? ' Falta receber.' : ''}`, false, ['Ver relatórios', '#relatorios']);
         else avisar(`${quem}: ${ETAPAS[etapa].toLowerCase()}.`);
     };
     raiz.addEventListener('click', (ev) => {
@@ -186,6 +213,7 @@ export async function abrir(raiz, detalhe) {
         if (b.dataset.avanca) mover(b.dataset.avanca, lista.find((e) => e.id === b.dataset.avanca).etapa + 1);
         if (b.id === 'finalizar-todas') finalizar(de(ENTREGUE));
         if (b.dataset.finaliza) mover(b.dataset.finaliza, FINALIZADA);
+        if (b.dataset.volta) mover(b.dataset.volta, ENTREGUE, true);
         if (b.dataset.recebi) {
             lista.find((e) => e.id === b.dataset.recebi).pago = true;
             guardar();
